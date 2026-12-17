@@ -163,6 +163,7 @@ tfoot td{border:0;font-weight:800;padding-top:10px}
       <label>캐릭터 이름<input id="rvName" maxlength="20"></label>
       <button class="btn ghost" id="rvNew">+ 캐릭터 추가</button>
       <button class="btn ghost" id="rvDel">이 캐릭터 삭제</button>
+      <a class="btn ghost" id="rvScout" href="https://maplescouter.com/ko/info" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">환산 보기</a>
     </div>
     <p class="note" id="rvApi"></p>
     <div id="rvCharSum" class="note" style="font-size:15px;color:var(--ink)"></div>
@@ -411,6 +412,7 @@ $('rvBody').addEventListener('change',e=>{const tr=e.target.closest('tr');if(!tr
   if(o){const r=R(),key=id+'|'+c.diff;r.ov[key]=Object.assign({},r.ov[key],{[o]:Math.max(0,+e.target.value||0)})}
   save();renderRev()});
 $('rvEdit').addEventListener('change',renderRev);
+$('rvScout').addEventListener('click',()=>{const n=cur().name;try{navigator.clipboard.writeText(n).then(()=>sync(`'${n}' 복사됨 · 스카우터 검색창에 붙여넣기`),()=>{})}catch(e){}});
 $('rvHave').addEventListener('input',()=>{R().have=Math.max(0,+$('rvHave').value||0);save();renderRev()});
 $('rvAdd').addEventListener('click',()=>{const n=$('rvItem').value.trim(),p=Math.max(0,+$('rvPrice').value||0);if(!n||!p)return;R().wish.push({name:n.slice(0,60),price:p});$('rvItem').value='';$('rvPrice').value='';save();renderRev()});
 $('rvWish').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=R().wish;if(b.dataset.rm!=null)w.splice(+b.dataset.rm,1);else if(b.dataset.mv!=null){const i=+b.dataset.mv,j=i+ +b.dataset.dir;if(j<0||j>=w.length)return;[w[i],w[j]]=[w[j],w[i]]}save();renderRev()});
