@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3b3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>해방 일지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f5,#0c2423);--card:light-dark(#fff,#123332);--ink:light-dark(#0f2726,#eaf5f1);--mute:light-dark(#4d6664,#9fbab5);--line:light-dark(#d4e2de,#24504d);--deep:#0f3b3a;--mint:#7fe3c4;--coral:#ff6b4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+header{background:var(--deep);color:#eaf5f1;padding:calc(20px + env(safe-area-inset-top)) 16px 0}
+.wrap{max-width:1100px;margin:0 auto}
+header .top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+h1{font-size:40px}
+#sync{font-size:13px;color:#9fbab5}
+nav{display:flex;gap:6px;margin-top:16px;overflow-x:auto}
+nav button{background:transparent;color:#cfe6e0;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:600 16px "Noto Sans KR";cursor:pointer;min-height:44px;white-space:nowrap}
+nav button[aria-selected=true]{color:#fff;border-color:var(--mint)}
+.hero{background:var(--deep);color:#eaf5f1;padding:24px 16px 32px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}
+.lbl{font-size:14px;color:#9fbab5}
+.big{font-size:56px;color:var(--mint)}
+.sub{font-size:18px;margin-top:6px}
+.sub b{color:var(--coral)}
+.steps{display:flex;gap:3px;margin-top:10px}
+.steps div{flex:1;background:#24504d;border-radius:4px;height:30px;position:relative;overflow:hidden}
+.steps i{position:absolute;inset:0 auto 0 0;background:var(--mint)}
+.steps span{position:relative;font-size:12px;color:#0f2726;font-weight:600;padding:0 4px;line-height:30px;white-space:nowrap;mix-blend-mode:normal}
+.steps div.empty span{color:#cfe6e0}
+.nums{display:flex;justify-content:space-between;font-size:14px;margin-top:6px;color:#cfe6e0;flex-wrap:wrap;gap:6px}
+main .wrap{padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+section.full{grid-column:1/-1}
+[hidden]{display:none!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px "Noto Sans KR";min-height:44px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.cf{display:none;margin-top:14px;padding:14px;border:2px solid var(--coral);border-radius:10px}.cf.on{display:block}
+.cf .grp{margin:10px 0}.cf .grp b{display:block;margin-bottom:4px}
+.cf .ck2{display:flex;flex-wrap:wrap;gap:4px 16px}.cf .ck2 label{flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;color:var(--ink);min-height:36px}
+.bar{height:10px;background:var(--line);border-radius:5px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--coral)}
+h2{font-size:26px;margin-bottom:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px;flex:1 1 140px}
+label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);flex:1 1 100%;min-height:44px}
+input,select{font:16px "Noto Sans KR";padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--coral)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{text-align:right;font-weight:800;white-space:nowrap}
+tr.off td:not(:first-child){opacity:.45}
+td select{width:100%;padding:6px;min-height:40px}
+tfoot td{border:0;font-weight:800;padding-top:10px}
+.btn{background:var(--coral);color:#fff;border:0;border-radius:10px;font:800 16px "Noto Sans KR";padding:12px 18px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:14px;min-height:36px}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.log .w{font-weight:800}.log .d{font-size:14px;color:var(--mute)}
+.log .t{font-weight:800;color:var(--coral);white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+#confirm{display:none;margin-top:14px;padding:14px;border:2px solid var(--coral);border-radius:10px}
+#confirm.on{display:block}
+#confirm .ck{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 12px}
+#confirm .ck label{flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;color:var(--ink);min-height:36px}
+.empty-log{color:var(--mute);font-size:15px}
+@media(max-width:760px){.hero .wrap,main .wrap{grid-template-columns:minmax(0,1fr)}.big{font-size:44px}h1{font-size:34px}}
+@media(max-width:480px){.steps span{font-size:10px;padding:0 2px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>해방 일지</h1><span id="sync">불러오는 중…</span></div>
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-m="genesis">제네시스</button>
+    <button role="tab" data-m="revenue">보스 수익·쇼핑</button>
+    <button role="tab" data-m="settings">설정</button>
+  </nav>
+</div></header>
+
+<div class="hero" id="libHero"><div class="wrap">
+  <div>
+    <div class="lbl">예상 해방 주차 (목요일 리셋 기준)</div>
+    <div class="big" id="eta">-</div>
+    <div class="sub" id="etaSub"></div>
+  </div>
+  <div>
+    <div class="lbl" id="stepLbl">진행도</div>
+    <div class="steps" id="steps"></div>
+    <div class="nums"><span id="accTxt"></span><span id="remTxt"></span></div>
+  </div>
+</div></div>
+
+<main id="libMain"><div class="wrap">
+  <section>
+    <h2>지금 내 진행도</h2>
+    <div class="row">
+      <label>현재 진행 중인 단계<select id="stage"></select></label>
+      <label><span id="haveLbl">이 단계에서 모은 양</span><input id="have" type="number" min="0" inputmode="numeric"></label>
+    </div>
+    <label class="chk" id="passWrap"><input type="checkbox" id="pass">제네시스 패스 적용 (흔적 3배)</label>
+    <label class="chk"><input type="checkbox" id="thisWeek">이번 주 보스를 아직 안 잡았어요 (이번 주부터 계산)</label>
+    <p class="note" id="srcNote"></p>
+  </section>
+
+  <section>
+    <h2>매주 잡는 보스</h2>
+    <table><thead><tr><th></th><th>보스</th><th>난이도</th><th>파티</th><th style="text-align:right">주당</th></tr></thead>
+    <tbody id="bosses"></tbody>
+    <tfoot><tr><td></td><td colspan="3">주간 합계</td><td class="n" id="weekSum"></td></tr></tfoot></table>
+    <p class="note" id="bmNote"></p>
+  </section>
+
+  <section class="full">
+    <div class="row" style="justify-content:space-between;align-items:center;margin:0">
+      <h2 style="margin:0">주차별 클리어 기록</h2>
+      <button class="btn" id="logBtn">이번 주 클리어 기록하기</button>
+    </div>
+    <div id="confirm">
+      <div><b id="cfWeek"></b> 에 잡은 보스를 확인하세요.</div>
+      <div class="ck" id="cfList"></div>
+      <div class="row" style="margin:0;align-items:center">
+        <span>합계 <b id="cfSum"></b></span>
+        <button class="btn sm" id="cfOk">저장하고 진행도에 더하기</button>
+        <button class="btn ghost sm" id="cfNo">취소</button>
+      </div>
+    </div>
+    <ul class="log" id="log"></ul>
+    <p class="note">기록을 저장하면 그 주 획득량이 진행도에 더해지고, 기록을 지우면 다시 빠집니다. 같은 주에 다시 기록하면 덮어씁니다.</p>
+  </section>
+</div></main>
+
+<div id="rev" hidden>
+<div class="hero"><div class="wrap">
+  <div>
+    <div class="lbl">월드 전체 주간 결정석 수익 (판매 제한·파티 분배 반영)</div>
+    <div class="big" id="rvWeek">-</div>
+    <div class="sub" id="rvMonth"></div>
+  </div>
+  <div>
+    <div class="lbl">큐브 수급 (월드 합계)</div>
+    <div class="sub" id="rvCube"></div>
+    <div class="nums"><span id="rvCnt"></span></div>
+  </div>
+</div></div>
+<main><div class="wrap">
+  <section class="full">
+    <h2>캐릭터</h2>
+    <div class="chips" id="rvChars"></div>
+    <div class="row" style="margin-top:10px">
+      <label>캐릭터 이름<input id="rvName" maxlength="20"></label>
+      <button class="btn ghost" id="rvNew">+ 캐릭터 추가</button>
+      <button class="btn ghost" id="rvDel">이 캐릭터 삭제</button>
+    </div>
+    <p class="note" id="rvApi"></p>
+    <div id="rvCharSum" class="note" style="font-size:15px;color:var(--ink)"></div>
+  </section>
+  <section class="full">
+    <div class="row" style="justify-content:space-between;align-items:center;margin:0 0 8px">
+      <h2 style="margin:0" id="rvTblTitle">잡는 보스</h2>
+      <label class="chk" style="flex:0 0 auto"><input type="checkbox" id="rvEdit">수치 직접 고치기</label>
+    </div>
+    <div class="scroll"><table><thead><tr><th></th><th>보스</th><th>난이도</th><th>파티</th><th style="text-align:right">결정석</th><th style="text-align:right">골드큐브</th><th style="text-align:right">실버큐브</th></tr></thead>
+    <tbody id="rvBody"></tbody></table></div>
+    <div class="row" style="margin-top:12px">
+      <label>캐릭터당 주간 판매 개수<input id="rvLc" type="number" min="1" inputmode="numeric"></label>
+      <label>월드당 주간 판매 개수<input id="rvLw" type="number" min="1" inputmode="numeric"></label>
+    </div>
+    <p class="note">결정석 가격은 2026-09-17 패치 이후 기준이며 파티 인원으로 나눈 값(소수점 버림)입니다. 판매 제한은 비싼 결정석부터 판다고 보고 계산하며, 기본값(캐릭터 14개, 월드 90개)은 제가 알고 있는 규칙이라 챌린저스 월드 실제 규칙과 다르면 바꿔 주세요. 월간 보스는 제한에서 뺐어요. 큐브는 메멘토 골드·실버 큐브 고정 보상 중 확인된 칸만 넣었고, 0인 칸은 '수치 직접 고치기'로 고칠 수 있어요.</p>
+  </section>
+  <section class="full">
+    <div class="row" style="justify-content:space-between;align-items:center;margin:0">
+      <h2 style="margin:0">주간 실제 수익</h2>
+      <button class="btn" id="rlBtn">이번 주 실제 수익 기록하기</button>
+    </div>
+    <div id="rlConfirm" class="cf">
+      <div><b id="rlWeek"></b> 에 실제로 잡은 보스만 남겨 주세요.</div>
+      <div id="rlList"></div>
+      <div class="row" style="margin:0;align-items:center">
+        <span>합계 <b id="rlSum"></b></span>
+        <button class="btn sm" id="rlOk">저장</button>
+        <button class="btn ghost sm" id="rlNo">취소</button>
+      </div>
+    </div>
+    <div id="rlStats" class="sub" style="margin:12px 0 4px"></div>
+    <ul class="log" id="rlLog"></ul>
+    <p class="note">막대는 기록한 주 중 가장 많이 번 주를 기준으로 한 길이예요. 같은 주에 다시 기록하면 덮어씁니다.</p>
+  </section>
+  <section class="full">
+    <h2>쇼핑 계획</h2>
+    <div class="row">
+      <label>지금 가진 메소<input id="rvHave" type="number" min="0" inputmode="numeric" placeholder="예: 3000000000"></label>
+      <label>품목<input id="rvItem" placeholder="예: 에테르넬 방어구"></label>
+      <label>가격 (메소)<input id="rvPrice" type="number" min="0" inputmode="numeric"></label>
+      <button class="btn" id="rvAdd">추가</button>
+    </div>
+    <ul class="log" id="rvWish"></ul>
+    <p class="note">위에서부터 순서대로 산다고 보고, 지금 메소와 월드 주간 수익으로 각 품목을 언제 살 수 있는지 보여 줘요. 경매장 시세는 자동으로 가져올 수 없어서 직접 넣어 주세요.</p>
+  </section>
+</div></main>
+</div>
+
+<div id="set" hidden><main><div class="wrap">
+  <section class="full">
+    <h2>넥슨 오픈 API</h2>
+    <div class="row">
+      <label>API 키<input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="live_ 또는 test_ 로 시작하는 키"></label>
+      <button class="btn" id="apiSave">키 저장</button>
+      <button class="btn ghost" id="apiForget">키 지우기</button>
+    </div>
+    <p class="note" id="apiKeyNote"></p>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="apiList">계정 캐릭터 불러오기</button>
+      <button class="btn ghost" id="apiRefresh">선택한 캐릭터 정보 갱신</button>
+    </div>
+    <p class="note" id="apiMsg" style="font-size:15px;color:var(--ink)"></p>
+    <div id="apiPick"></div>
+    <p class="note">키는 이 폰의 브라우저 저장소에만 저장되고, 넥슨 서버(open.api.nexon.com)로만 보내져요. 고른 캐릭터는 '보스 수익·쇼핑' 탭 캐릭터 목록에 이름으로 추가되고, 직업·레벨·전투력이 함께 표시돼요.</p>
+  </section>
+  <section class="full">
+    <h2>백업과 복원</h2>
+    <p class="note" style="margin-top:0">모든 기록은 이 폰에만 저장돼요. 브라우저 데이터를 지우거나 앱을 삭제하면 사라지니, 가끔 백업 파일을 받아 두세요. 백업에는 API 키가 들어가지 않아요.</p>
+    <div class="row">
+      <button class="btn" id="bkOut">백업 파일 받기</button>
+      <button class="btn ghost" id="bkCopy">백업 내용 복사</button>
+      <label class="btn ghost" style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center">백업 파일 열기<input id="bkFile" type="file" accept=".json,application/json,text/plain" hidden></label>
+    </div>
+    <label>또는 백업 내용 붙여넣기<textarea id="bkText" rows="4" style="font:14px monospace;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea></label>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="bkIn">붙여넣은 내용으로 복원</button></div>
+    <p class="note" id="bkMsg" style="font-size:15px;color:var(--ink)"></p>
+  </section>
+</div></main></div>
+
+<script>
+{
+const MODES={
+  genesis:{name:'제네시스',unit:'어둠의 흔적',stages:[['반 레온',500],['아카이럼',500],['매그너스',500],['스우',1000],['데미안',1000],['윌',1000],['루시드',1000],['진 힐라',1000]],
+    bosses:[['lotus','스우',{노멀:10,하드:50,익스트림:50}],['damien','데미안',{노멀:10,하드:50}],['lucid','루시드',{이지:15,노멀:20,하드:65}],['will','윌',{이지:15,노멀:25,하드:75}],['dusk','더스크',{노멀:20,카오스:65}],['dunkel','듄켈',{노멀:25,하드:75}],['hilla','진 힐라',{노멀:45,하드:90}]],
+    monthly:['bm','검은 마법사 (월 1회)',{하드:600,익스트림:600}],pass:3}
+};
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('ko-KR');
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dtxt=d=>(d.getFullYear()%100)+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function resetOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+3)%7));return x}
+const total=m=>MODES[m].stages.reduce((a,s)=>a+s[1],0);
+
+function blank(){const s={mode:'genesis',m:{}};for(const k in MODES){const M=MODES[k],b={};for(const [id,,d] of M.bosses){const ds=Object.keys(d);b[id]={on:true,diff:ds[ds.length-1],party:1}}if(M.monthly){const ds=Object.keys(M.monthly[2]);b[M.monthly[0]]={on:false,diff:ds[0],party:1}}s.m[k]={acc:0,pass:false,thisWeek:true,b}}return s}
+let S=blank(),logs={};
+try{const l=JSON.parse(localStorage.getItem('lib-state')||'null');if(l)S=merge(l);const g=JSON.parse(localStorage.getItem('lib-logs')||'null');if(g)logs=g;const q=JSON.parse(localStorage.getItem('lib-rlogs')||'null');if(q)window.__rl=q}catch(e){}
+function merge(x){const b=blank();if(x&&x.m){b.mode=(MODES[x.mode]||x.mode==='revenue'||x.mode==='settings')?x.mode:'genesis';if(x.rev&&typeof x.rev==='object')b.rev=JSON.parse(JSON.stringify(x.rev));for(const k in b.m){const v=x.m[k];if(!v)continue;Object.assign(b.m[k],{acc:+v.acc||0,pass:!!v.pass,thisWeek:v.thisWeek!==false});for(const id in b.m[k].b)if(v.b&&v.b[id])Object.assign(b.m[k].b[id],v.b[id])}}return b}
+
+function amt(m,id,diff,party){const M=MODES[m];const row=M.bosses.find(r=>r[0]===id)||(M.monthly&&M.monthly[0]===id?M.monthly:null);if(!row)return 0;const base=row[2][diff]||0;const mult=M.pass&&S.m[m].pass?M.pass:1;return Math.floor(base*mult/party)}
+function weekly(m){let s=0;for(const [id] of MODES[m].bosses){const c=S.m[m].b[id];if(c.on)s+=amt(m,id,c.diff,c.party)}return s}
+function monthlyAmt(m){const M=MODES[m];if(!M.monthly)return 0;const c=S.m[m].b[M.monthly[0]];return c.on?amt(m,M.monthly[0],c.diff,c.party):0}
+
+function project(m){const st=S.m[m],need=total(m)-st.acc;if(need<=0)return{done:true};const w=weekly(m),mo=monthlyAmt(m);if(w+mo<=0)return{none:true};
+  const r0=resetOf(new Date());let acc=0,lastMo=-1,i=st.thisWeek?0:1;
+  for(;i<600;i++){const d=new Date(r0);d.setDate(d.getDate()+7*i);acc+=w;const mk=d.getFullYear()*12+d.getMonth();if(mo&&mk!==lastMo){acc+=mo;lastMo=mk}if(acc>=need)return{d,weeks:i+(st.thisWeek?1:0)}}
+  return{far:true}}
+
+function stageOf(m,acc){let a=acc;const sg=MODES[m].stages;for(let i=0;i<sg.length;i++){if(a<sg[i][1])return[i,a];a-=sg[i][1]}return[sg.length-1,sg[sg.length-1][1]]}
+
+function render(){const m=S.mode;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.m===m);
+  const isR=m==='revenue',isS=m==='settings';$('rev').hidden=!isR;$('set').hidden=!isS;$('libHero').hidden=isR||isS;$('libMain').hidden=isR||isS;if(isR){renderRev();return}if(isS){renderSet();return}
+  const M=MODES[m],st=S.m[m];
+  const T=total(m),[si,sh]=stageOf(m,st.acc);
+  $('stage').innerHTML=M.stages.map((s,i)=>`<option value="${i}">${i+1}단계 · ${s[0]} (${fmt(s[1])})</option>`).join('');
+  $('stage').value=si;
+  if(document.activeElement!==$('have'))$('have').value=sh;
+  $('haveLbl').textContent=`이 단계에서 모은 ${M.unit}`;
+  $('passWrap').style.display=M.pass?'flex':'none';$('pass').checked=st.pass;$('thisWeek').checked=st.thisWeek;
+  $('srcNote').textContent='필요량: 단계별 합계 6,500. 보스별 획득량은 2026년 12월 공개 계산기 기준이며 파티 인원수로 나눈 값(소수점 버림)입니다.';
+  // steps
+  let a=st.acc;$('steps').innerHTML=M.stages.map(s=>{const f=Math.max(0,Math.min(1,a/s[1]));a-=s[1];return`<div class="${f<.35?'empty':''}" title="${s[0]}"><i style="width:${f*100}%"></i><span>${s[0]}</span></div>`}).join('');
+  $('stepLbl').textContent=`${M.name} 진행도 · ${Math.floor(Math.min(st.acc,T)/T*100)}%`;
+  $('accTxt').textContent=`모은 ${M.unit} ${fmt(Math.min(st.acc,T))} / ${fmt(T)}`;
+  $('remTxt').textContent=`남은 양 ${fmt(Math.max(0,T-st.acc))}`;
+  // bosses
+  const rows=[...M.bosses];if(M.monthly)rows.push(M.monthly);
+  $('bosses').innerHTML=rows.map(([id,n,d])=>{const c=st.b[id];return`<tr class="${c.on?'':'off'}" data-id="${id}"><td><input type="checkbox" data-k="on" aria-label="${n} 포함" ${c.on?'checked':''}></td><td>${n}</td><td><select data-k="diff" aria-label="${n} 난이도">${Object.entries(d).map(([k,v])=>`<option value="${k}" ${k===c.diff?'selected':''}>${k} (${v})</option>`).join('')}</select></td><td><select data-k="party" aria-label="${n} 파티 인원">${[1,2,3,4,5,6].map(p=>`<option value="${p}" ${p==c.party?'selected':''}>${p}인</option>`).join('')}</select></td><td class="n">${c.on?fmt(amt(m,id,c.diff,c.party)):'-'}</td></tr>`}).join('');
+  const w=weekly(m),mo=monthlyAmt(m);
+  $('weekSum').textContent=fmt(w)+(mo?` + 월 ${fmt(mo)}`:'');
+  $('bmNote').textContent=M.monthly?'검은 마법사는 매달 한 번, 그 달 첫 주에 잡는다고 가정해 계산합니다.':'';
+  // eta
+  const p=project(m);
+  if(p.done){$('eta').textContent='해방 완료';$('etaSub').innerHTML='축하해요.'}
+  else if(p.none){$('eta').textContent='-';$('etaSub').textContent='잡는 보스를 하나 이상 골라 주세요.'}
+  else if(p.far){$('eta').textContent='10년 이상';$('etaSub').textContent='보스 구성을 늘려 보세요.'}
+  else{$('eta').textContent=dtxt(p.d)+' 주';const days=Math.ceil((p.d-new Date(new Date().toDateString()))/864e5);$('etaSub').innerHTML=`앞으로 <b>${p.weeks}주</b> · 약 ${Math.max(0,days)}일 남음`}
+  renderLog()}
+
+function renderLog(){const arr=Object.entries(logs).filter(x=>MODES[x[1].mode]).sort((a,b)=>b[0]<a[0]?-1:1);
+  $('log').innerHTML=arr.length?arr.map(([k,v])=>`<li><div><div class="w">${esc(v.week)} 주 · ${esc(MODES[v.mode]?MODES[v.mode].name:v.mode)}</div><div class="d">${v.items.map(i=>esc(i.n+' '+i.diff+(i.party>1?' '+i.party+'인':''))).join(', ')}</div></div><div class="t">+${fmt(+v.total||0)}</div><button class="btn ghost sm" data-del="${esc(k)}">지우기</button></li>`).join(''):'<li class="empty-log">아직 기록이 없어요. 이번 주 보스를 잡고 기록해 보세요.</li>'}
+
+let saveT;
+function save(){try{localStorage.setItem('lib-state',JSON.stringify(S));localStorage.setItem('lib-logs',JSON.stringify(logs));localStorage.setItem('lib-rlogs',JSON.stringify(rlogs))}catch(e){}
+}
+function sync(t){$('sync').textContent=t}
+
+// events
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;$('confirm').classList.remove('on');save();render()});
+$('stage').addEventListener('change',()=>{const m=S.mode,sg=MODES[m].stages,i=+$('stage').value;let a=0;for(let j=0;j<i;j++)a+=sg[j][1];S.m[m].acc=a;save();render()});
+$('have').addEventListener('input',()=>{const m=S.mode,sg=MODES[m].stages,i=+$('stage').value;let a=0;for(let j=0;j<i;j++)a+=sg[j][1];S.m[m].acc=a+Math.max(0,+$('have').value||0);save();render()});
+$('pass').addEventListener('change',e=>{S.m[S.mode].pass=e.target.checked;save();render()});
+$('thisWeek').addEventListener('change',e=>{S.m[S.mode].thisWeek=e.target.checked;save();render()});
+$('bosses').addEventListener('change',e=>{const tr=e.target.closest('tr'),k=e.target.dataset.k;if(!tr||!k)return;const c=S.m[S.mode].b[tr.dataset.id];c[k]=k==='on'?e.target.checked:k==='party'?+e.target.value:e.target.value;save();render()});
+
+function cfItems(){const m=S.mode,M=MODES[m],rows=[...M.bosses];if(M.monthly)rows.push(M.monthly);return rows.filter(r=>S.m[m].b[r[0]].on)}
+function cfSum(){const m=S.mode;let s=0;for(const c of $('cfList').querySelectorAll('input:checked')){const b=S.m[m].b[c.value];s+=amt(m,c.value,b.diff,b.party)}$('cfSum').textContent=fmt(s);return s}
+$('logBtn').addEventListener('click',()=>{const m=S.mode,r=resetOf(new Date()),M=MODES[m];$('cfWeek').textContent=dtxt(r)+' 주 '+M.name;
+  $('cfList').innerHTML=cfItems().map(([id,n])=>{const c=S.m[m].b[id];const mon=M.monthly&&M.monthly[0]===id;return`<label><input type="checkbox" value="${id}" ${mon?'':'checked'}>${n.replace(' (월 1회)','')} ${c.diff} · ${fmt(amt(m,id,c.diff,c.party))}</label>`}).join('')||'<span>위 표에서 잡는 보스를 먼저 골라 주세요.</span>';
+  $('confirm').classList.add('on');cfSum()});
+$('cfList').addEventListener('change',cfSum);
+$('cfNo').addEventListener('click',()=>$('confirm').classList.remove('on'));
+$('cfOk').addEventListener('click',()=>{const m=S.mode,r=resetOf(new Date()),key=dkey(r)+'_'+m;const items=[];
+  for(const c of $('cfList').querySelectorAll('input:checked')){const b=S.m[m].b[c.value],row=[...MODES[m].bosses,MODES[m].monthly||[]].find(x=>x[0]===c.value);items.push({id:c.value,n:row[1].replace(' (월 1회)',''),diff:b.diff,party:b.party,amt:amt(m,c.value,b.diff,b.party)})}
+  if(!items.length)return;const tot=items.reduce((a,i)=>a+i.amt,0);
+  if(logs[key])S.m[m].acc=Math.max(0,S.m[m].acc-(+logs[key].total||0));
+  logs[key]={week:dtxt(r),mode:m,items,total:tot,at:Date.now()};S.m[m].acc+=tot;S.m[m].thisWeek=false;
+  $('confirm').classList.remove('on');save();render();});
+$('log').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.del;if(!k||!logs[k])return;const v=logs[k];if(MODES[v.mode])S.m[v.mode].acc=Math.max(0,S.m[v.mode].acc-(+v.total||0));delete logs[k];save();render()});
+
+const RB=[['zakum','자쿰',{카오스:4.04}],['magnus','매그너스',{하드:4.28}],['papu','파풀라투스',{카오스:6.55}],['pierre','피에르',{카오스:4.08}],['banban','반반',{카오스:4.07}],['queen','블러디 퀸',{카오스:4.07}],['vellum','벨룸',{카오스:4.64}],
+['lotus','스우',{노멀:8.35,하드:48.9,익스트림:545}],['damien','데미안',{노멀:8.75,하드:46.4}],['slime','가디언 엔젤 슬라임',{노멀:12.7,카오스:71.3}],['lucid','루시드',{이지:14.9,노멀:17.8,하드:59.7}],['will','윌',{이지:16.1,노멀:20.5,하드:73.2}],['dusk','더스크',{노멀:22,카오스:66.3}],['dunkel','듄켈',{노멀:23.7,하드:89.6}],['hilla','진 힐라',{노멀:67.6,하드:100}],
+['seren','세렌',{노멀:167,하드:302,익스트림:1840}],['kalos','칼로스',{이지:238,노멀:479,카오스:1230,익스트림:4104}],['first','최초의 대적자',{이지:261,노멀:532,하드:1390,익스트림:4712}],['kaling','카링',{이지:320,노멀:576,하드:1560,익스트림:5387}],['star','찬란한 흉성',{노멀:593,하드:2678}],['bellona','벨로나',{이지:396,노멀:824,하드:2950}],['limbo','림보',{노멀:995,하드:2385}],['baldrix','발드릭스',{노멀:1320,하드:3078}],['jupiter','유피테르',{노멀:1560,하드:4845}],
+['bm','검은 마법사 (월간)',{하드:465,익스트림:5680},1]];
+const GC={'seren|하드':2,'kalos|이지':2,'first|이지':2,'kaling|이지':2,'bellona|이지':2,'kalos|노멀':3,'first|노멀':3,'star|노멀':3,'kaling|노멀':3};
+const SC={'dusk|카오스':1,'slime|카오스':1,'will|하드':1,'dunkel|하드':1,'hilla|하드':1,'lucid|하드':2,'seren|노멀':2,'bm|하드':8};
+let API={},apiAt='';
+function applyApi(d){if(!d||!Array.isArray(d.list))return;API={};for(const c of d.list)if(c&&c.name)API[String(c.name)]=c;apiAt=String(d.at||'');const r=R();
+  const fresh=r.chars.length===1&&r.chars[0].name==='본캐'&&!Object.values(r.chars[0].b).some(x=>x&&x.on);if(fresh)r.chars=[];
+  let add=false;for(const c of d.list){if(!c||!c.name||r.chars.some(x=>x.name===c.name))continue;r.chars.push({id:'api_'+c.name,name:String(c.name).slice(0,20),b:{}});add=true}
+  if(!r.chars.some(c=>c.id===r.cur))r.cur=r.chars[0].id;return add}
+let rlogs=window.__rl&&typeof window.__rl==='object'?window.__rl:{};
+function R(){let r=S.rev;if(!r||typeof r!=='object')r=S.rev={};
+  if(!Array.isArray(r.chars)||!r.chars.length)r.chars=[{id:'c1',name:'본캐',b:(r.b&&typeof r.b==='object')?r.b:{}}];delete r.b;
+  r.chars=r.chars.filter(c=>c&&c.id).map(c=>({id:String(c.id),name:String(c.name||'캐릭터').slice(0,20),b:c.b&&typeof c.b==='object'?c.b:{}}));
+  if(!r.chars.some(c=>c.id===r.cur))r.cur=r.chars[0].id;
+  r.ov=r.ov&&typeof r.ov==='object'?r.ov:{};r.wish=Array.isArray(r.wish)?r.wish:[];r.have=+r.have||0;
+  r.lim=r.lim&&typeof r.lim==='object'?r.lim:{};r.lim.c=+r.lim.c||14;r.lim.w=+r.lim.w||90;return r}
+const cur=()=>{const r=R();return r.chars.find(c=>c.id===r.cur)};
+function rv(id,d){const r=R(),k=id+'|'+d,o=r.ov[k]||{},row=RB.find(x=>x[0]===id);return{p:o.p!=null?o.p:Math.round((row[2][d]||0)*1e6),g:o.g!=null?o.g:(GC[k]||0),s:o.s!=null?o.s:(SC[k]||0)}}
+function cfgOf(ch,id){if(!ch.b[id]){const ds=Object.keys(RB.find(x=>x[0]===id)[2]);ch.b[id]={on:false,diff:ds[ds.length-1],party:1}}return ch.b[id]}
+function itemsOf(ch){const out=[];for(const [id,n,d,mon] of RB){const c=cfgOf(ch,id);if(!c.on||!d[c.diff])continue;const v=rv(id,c.diff);out.push({id,n:n.replace(' (월간)',''),diff:c.diff,party:c.party,p:Math.floor(v.p/c.party),g:v.g,s:v.s,mon:!!mon})}return out}
+// groups: [{name,items}] -> totals with limits
+function calc(groups){const L=R().lim;let sold=[],g=0,s=0,m=0,gm=0,sm=0,cutC=0;const per=[];
+  for(const gr of groups){const wk=gr.items.filter(i=>!i.mon).sort((a,b)=>b.p-a.p),keep=wk.slice(0,L.c);cutC+=wk.length-keep.length;
+    let cw=0;for(const i of keep){sold.push(i);cw+=i.p}let cg=0,cs=0;for(const i of gr.items){if(i.mon){m+=i.p;gm+=i.g;sm+=i.s}else{cg+=i.g;cs+=i.s}}g+=cg;s+=cs;per.push({name:gr.name,w:cw,g:cg,s:cs,n:gr.items.length})}
+  sold.sort((a,b)=>b.p-a.p);const cutW=Math.max(0,sold.length-L.w);sold=sold.slice(0,L.w);
+  return{w:sold.reduce((a,i)=>a+i.p,0),m,g,s,gm,sm,cutC,cutW,per,n:groups.reduce((a,x)=>a+x.items.length,0)}}
+const plan=()=>calc(R().chars.map(c=>({name:c.name,items:itemsOf(c)})));
+const eok=n=>{if(n>=1e8){const e=n/1e8;return(e>=100?Math.round(e):e.toFixed(e>=10?1:2).replace(/\.?0+$/,''))+'억'}return n>=1e4?Math.round(n/1e4).toLocaleString('ko-KR')+'만':fmt(n)};
+function renderRev(){const r=R(),ch=cur(),ed=$('rvEdit').checked,t=plan();
+  $('rvChars').innerHTML=r.chars.map(c=>{const a=API[c.name];return`<button data-c="${esc(c.id)}" aria-pressed="${c.id===r.cur}">${esc(c.name)}${a?`<small style="display:block;font-weight:400;font-size:12px;opacity:.8">${esc(a.cls)} · Lv.${+a.lv} · 전투력 ${eok(+a.cp||0)}</small>`:''}</button>`}).join('');
+  $('rvApi').textContent=apiAt?`캐릭터 정보는 넥슨 오픈 API에서 ${apiAt} 기준으로 불러왔어요. 새로 추가한 캐릭터는 다음 갱신 때 정보가 채워져요.`:'';
+  if(document.activeElement!==$('rvName'))$('rvName').value=ch.name;
+  $('rvDel').disabled=r.chars.length<2;
+  $('rvCharSum').innerHTML=t.per.map(x=>`${esc(x.name)}: 주 <b>${eok(x.w)}</b> · 골드큐브 ${x.g}개`).join('<br>');
+  $('rvTblTitle').textContent=ch.name+' · 잡는 보스';
+  $('rvBody').innerHTML=RB.map(([id,n,d])=>{const c=cfgOf(ch,id),v=rv(id,c.diff),p=Math.floor(v.p/c.party);
+    const cell=(k,val,shown)=>ed&&c.on?`<input type="number" min="0" data-o="${k}" value="${val}" style="width:7.5em;text-align:right" aria-label="${n} ${k}">`:shown;
+    return`<tr class="${c.on?'':'off'}" data-id="${id}"><td><input type="checkbox" data-k="on" aria-label="${n} 포함" ${c.on?'checked':''}></td><td>${n}</td><td><select data-k="diff" aria-label="${n} 난이도">${Object.keys(d).map(k=>`<option ${k===c.diff?'selected':''}>${k}</option>`).join('')}</select></td><td><select data-k="party" aria-label="${n} 파티">${[1,2,3,4,5,6].map(x=>`<option value="${x}" ${x==c.party?'selected':''}>${x}인</option>`).join('')}</select></td><td class="n">${cell('p',v.p,c.on?eok(p):'-')}</td><td class="n">${cell('g',v.g,c.on?v.g:'-')}</td><td class="n">${cell('s',v.s,c.on?v.s:'-')}</td></tr>`}).join('');
+  for(const [i,k] of [['rvLc','c'],['rvLw','w']])if(document.activeElement!==$(i))$(i).value=r.lim[k];
+  const mon=Math.round(t.w*52/12)+t.m;
+  $('rvWeek').textContent=eok(t.w)+' 메소';
+  $('rvMonth').innerHTML=`한 달 약 <b>${eok(mon)}</b> 메소`+(t.m?` (월간 보스 ${eok(t.m)} 포함)`:'');
+  $('rvCube').innerHTML=`골드큐브 주 <b>${t.g}</b>개 · 월 약 ${Math.round(t.g*52/12)+t.gm}개<br>실버큐브 주 <b>${t.s}</b>개 · 월 약 ${Math.round(t.s*52/12)+t.sm}개`;
+  $('rvCnt').textContent=`캐릭터 ${r.chars.length}개 · 보스 ${t.n}개`+(t.cutC||t.cutW?` · 판매 제한으로 ${t.cutC+t.cutW}개 제외`:'');
+  if(document.activeElement!==$('rvHave'))$('rvHave').value=r.have||'';
+  let bal=+r.have||0;const r0=resetOf(new Date());
+  $('rvWish').innerHTML=r.wish.length?r.wish.map((it,i)=>{bal-=it.price;let when;if(bal>=0)when='지금 살 수 있어요';else if(t.w<=0)when='보스를 골라 주세요';else{const k=Math.ceil(-bal/t.w);const d=new Date(r0);d.setDate(d.getDate()+7*k);when=`${k}주 뒤 · ${dtxt(d)} 주`}
+    return`<li><div><div class="w">${esc(it.name)}</div><div class="d">${when}</div></div><div class="t">${eok(it.price)}</div><div style="display:flex;gap:4px"><button class="btn ghost sm" data-mv="${i}" data-dir="-1" aria-label="위로">↑</button><button class="btn ghost sm" data-mv="${i}" data-dir="1" aria-label="아래로">↓</button><button class="btn ghost sm" data-rm="${i}">지우기</button></div></li>`}).join('')+`<li><div class="w">합계</div><div class="t">${eok(r.wish.reduce((a,x)=>a+x.price,0))}</div><div></div></li>`:'<li class="empty-log">사고 싶은 품목과 가격을 넣어 보세요.</li>';
+  renderRl(t)}
+function renderRl(t){const arr=Object.entries(rlogs).sort((a,b)=>b[0]<a[0]?-1:1),mx=Math.max(1,...arr.map(x=>+x[1].meso||0));
+  if(arr.length){const avg=arr.reduce((a,x)=>a+(+x[1].meso||0),0)/arr.length,gs=arr.reduce((a,x)=>a+(+x[1].g||0),0);
+    $('rlStats').innerHTML=`기록 ${arr.length}주 · 주 평균 <b>${eok(Math.round(avg))}</b> (계획 ${eok(t.w)}) · 누적 골드큐브 <b>${gs}</b>개`}else $('rlStats').textContent='';
+  $('rlLog').innerHTML=arr.length?arr.map(([k,v])=>`<li><div><div class="w">${esc(v.week)} 주</div><div class="d">${(v.chars||[]).map(c=>esc(c.name+' '+c.items.length+'개')).join(' · ')} · 골드큐브 ${+v.g||0} · 실버 ${+v.s||0}</div><div class="bar"><i style="width:${(+v.meso||0)/mx*100}%"></i></div></div><div class="t">${eok(+v.meso||0)}</div><button class="btn ghost sm" data-rdel="${esc(k)}">지우기</button></li>`).join(''):'<li class="empty-log">아직 기록이 없어요. 한 주 보스를 다 돌고 기록해 보세요.</li>'}
+function rlPick(){const groups=[];for(const box of $('rlList').querySelectorAll('.grp')){const ch=R().chars.find(c=>c.id===box.dataset.c);if(!ch)continue;const its=itemsOf(ch),on=new Set([...box.querySelectorAll('input:checked')].map(x=>x.value));groups.push({name:ch.name,items:its.filter(i=>on.has(i.id))})}return groups}
+function rlSum(){const t=calc(rlPick());$('rlSum').textContent=eok(t.w+t.m)+` · 골드큐브 ${t.g+t.gm}`;return t}
+$('rlBtn').addEventListener('click',()=>{const r0=resetOf(new Date());$('rlWeek').textContent=dtxt(r0);
+  $('rlList').innerHTML=R().chars.map(ch=>{const its=itemsOf(ch);return`<div class="grp" data-c="${esc(ch.id)}"><b>${esc(ch.name)}</b><div class="ck2">${its.length?its.map(i=>`<label><input type="checkbox" value="${i.id}" ${i.mon?'':'checked'}>${esc(i.n)} ${i.diff}</label>`).join(''):'<span class="note">잡는 보스가 없어요</span>'}</div></div>`}).join('');
+  $('rlConfirm').classList.add('on');rlSum()});
+$('rlList').addEventListener('change',rlSum);
+$('rlNo').addEventListener('click',()=>$('rlConfirm').classList.remove('on'));
+$('rlOk').addEventListener('click',()=>{const gr=rlPick(),t=calc(gr),r0=resetOf(new Date()),key=dkey(r0);
+  rlogs[key]={week:dtxt(r0),meso:t.w+t.m,g:t.g+t.gm,s:t.s+t.sm,chars:gr.map(g=>({name:g.name,items:g.items.map(i=>({n:i.n,diff:i.diff,party:i.party,p:i.p}))})),at:Date.now()};
+  $('rlConfirm').classList.remove('on');save();renderRev()});
+$('rlLog').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.rdel;if(!k||!rlogs[k])return;delete rlogs[k];save();renderRev()});
+$('rvChars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R().cur=b.dataset.c;$('rlConfirm').classList.remove('on');save();renderRev()});
+$('rvName').addEventListener('input',()=>{const v=$('rvName').value.trim();if(v){cur().name=v.slice(0,20);save();renderRev()}});
+$('rvNew').addEventListener('click',()=>{const r=R(),id='c'+Date.now().toString(36);r.chars.push({id,name:'캐릭터 '+(r.chars.length+1),b:{}});r.cur=id;save();renderRev();$('rvName').focus();$('rvName').select()});
+let delArm=0;$('rvDel').addEventListener('click',()=>{const r=R();if(r.chars.length<2)return;if(Date.now()-delArm>4000){delArm=Date.now();$('rvDel').textContent='한 번 더 누르면 삭제';setTimeout(()=>$('rvDel').textContent='이 캐릭터 삭제',4000);return}delArm=0;r.chars=r.chars.filter(c=>c.id!==r.cur);r.cur=r.chars[0].id;$('rvDel').textContent='이 캐릭터 삭제';save();renderRev()});
+for(const [i,k] of [['rvLc','c'],['rvLw','w']])$(i).addEventListener('input',()=>{const v=Math.floor(+$(i).value);if(v>0){R().lim[k]=v;save();renderRev()}});
+$('rvBody').addEventListener('change',e=>{const tr=e.target.closest('tr');if(!tr)return;const id=tr.dataset.id,c=cfgOf(cur(),id),k=e.target.dataset.k,o=e.target.dataset.o;
+  if(k)c[k]=k==='on'?e.target.checked:k==='party'?+e.target.value:e.target.value;
+  if(o){const r=R(),key=id+'|'+c.diff;r.ov[key]=Object.assign({},r.ov[key],{[o]:Math.max(0,+e.target.value||0)})}
+  save();renderRev()});
+$('rvEdit').addEventListener('change',renderRev);
+$('rvHave').addEventListener('input',()=>{R().have=Math.max(0,+$('rvHave').value||0);save();renderRev()});
+$('rvAdd').addEventListener('click',()=>{const n=$('rvItem').value.trim(),p=Math.max(0,+$('rvPrice').value||0);if(!n||!p)return;R().wish.push({name:n.slice(0,60),price:p});$('rvItem').value='';$('rvPrice').value='';save();renderRev()});
+$('rvWish').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=R().wish;if(b.dataset.rm!=null)w.splice(+b.dataset.rm,1);else if(b.dataset.mv!=null){const i=+b.dataset.mv,j=i+ +b.dataset.dir;if(j<0||j>=w.length)return;[w[i],w[j]]=[w[j],w[i]]}save();renderRev()});
+
+// ---- local-only storage, API, backup ----
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const NX='https://open.api.nexon.com/maplestory/v1';
+let pickList=null;
+function apiKey(){try{return localStorage.getItem('nx-key')||''}catch(e){return ''}}
+async function nx(path){const k=apiKey();if(!k)throw new Error('먼저 API 키를 저장해 주세요.');
+  const r=await fetch(NX+path,{headers:{'x-nxopen-api-key':k}});let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const n=j&&j.error&&j.error.name||'';const msg={OPENAPI00005:'API 키가 올바르지 않아요.',OPENAPI00007:'요청이 너무 많아요. 잠시 뒤 다시 해 주세요.',OPENAPI00009:'데이터를 아직 준비 중이에요. 잠시 뒤 다시 해 주세요.',OPENAPI00004:'요청 값이 올바르지 않아요.'}[n];throw new Error(msg||('넥슨 API 오류 '+r.status+(n?' ('+n+')':'')))}
+  return j}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function apiMsg(t){$('apiMsg').textContent=t}
+function renderSet(){const k=apiKey();$('apiKeyNote').textContent=k?`저장된 키: ${k.slice(0,5)}…${k.slice(-4)} (이 폰에만 저장)`:'저장된 키가 없어요. 넥슨 오픈 API 사이트에서 발급한 키를 넣어 주세요.';
+  if(document.activeElement!==$('apiKey'))$('apiKey').value='';
+  const sel=LS.get('lib-api-sel',[]);$('apiRefresh').disabled=!sel.length;
+  if(pickList){const chosen=new Set(sel.map(c=>c.ocid)),names=new Set(R().chars.map(c=>c.name));const by={};for(const c of pickList)(by[c.world]=by[c.world]||[]).push(c);
+    $('apiPick').innerHTML=Object.keys(by).map(w=>`<div class="cf on" style="margin-top:10px"><b>${esc(w)}</b><div class="ck2">${by[w].sort((a,b)=>b.lv-a.lv).map(c=>`<label><input type="checkbox" value="${esc(c.ocid)}" ${chosen.has(c.ocid)||(!sel.length&&names.has(c.name))?'checked':''}>${esc(c.name)} · ${esc(c.cls)} ${+c.lv}</label>`).join('')}</div></div>`).join('')+`<div class="row" style="margin-top:10px"><button class="btn" id="apiUse">고른 캐릭터 저장하고 정보 불러오기</button></div>`}
+  else $('apiPick').innerHTML=sel.length?`<p class="note">불러올 캐릭터: ${sel.map(c=>esc(c.name)).join(', ')}</p>`:''}
+$('apiSave').addEventListener('click',()=>{const v=$('apiKey').value.trim();if(!v){apiMsg('키를 입력해 주세요.');return}try{localStorage.setItem('nx-key',v)}catch(e){}$('apiKey').value='';apiMsg('키를 저장했어요.');renderSet()});
+$('apiForget').addEventListener('click',()=>{try{localStorage.removeItem('nx-key')}catch(e){}apiMsg('키를 지웠어요.');renderSet()});
+$('apiList').addEventListener('click',async()=>{apiMsg('계정 캐릭터를 불러오는 중…');try{const j=await nx('/character/list');pickList=[];for(const a of j.account_list||[])for(const c of a.character_list||[])pickList.push({ocid:c.ocid,name:c.character_name,world:c.world_name,cls:c.character_class,lv:+c.character_level||0});apiMsg(`캐릭터 ${pickList.length}개를 찾았어요. 수익 계산에 쓸 캐릭터를 골라 주세요.`);renderSet()}catch(e){apiMsg(e.message)}});
+async function fetchInfo(sel){const list=[];let i=0;for(const c of sel){i++;apiMsg(`정보 불러오는 중… (${i}/${sel.length}) ${c.name}`);let cp=0;try{const st=await nx('/character/stat?ocid='+encodeURIComponent(c.ocid));const f=(st.final_stat||[]).find(x=>x.stat_name==='전투력');cp=f?+String(f.stat_value).replace(/[^0-9]/g,'')||0:0}catch(e){if(/키/.test(e.message))throw e}
+    list.push({name:c.name,world:c.world,cls:c.cls,lv:c.lv,cp});await wait(250)}
+  const d=new Date(),at=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;const data={at,list};LS.set('lib-api',data);applyApi(data);save();apiMsg(`${list.length}개 캐릭터 정보를 불러왔어요. '보스 수익·쇼핑' 탭에서 확인하세요.`);renderSet()}
+$('apiPick').addEventListener('click',async e=>{if(e.target.id!=='apiUse')return;const on=new Set([...$('apiPick').querySelectorAll('input:checked')].map(x=>x.value));const sel=pickList.filter(c=>on.has(c.ocid));if(!sel.length){apiMsg('캐릭터를 하나 이상 골라 주세요.');return}LS.set('lib-api-sel',sel);pickList=null;try{await fetchInfo(sel)}catch(err){apiMsg(err.message)}});
+$('apiRefresh').addEventListener('click',async()=>{const sel=LS.get('lib-api-sel',[]);if(!sel.length)return;try{const j=await nx('/character/list');const cur={};for(const a of j.account_list||[])for(const c of a.character_list||[])cur[c.ocid]=c;for(const c of sel){const n=cur[c.ocid];if(n){c.lv=+n.character_level||c.lv;c.cls=n.character_class||c.cls}}LS.set('lib-api-sel',sel);await fetchInfo(sel)}catch(e){apiMsg(e.message)}});
+// backup
+function bkData(){return{app:'maple-liberation',v:1,at:new Date().toISOString(),state:S,logs,rlogs,api:LS.get('lib-api',null)}}
+function bkMsg(t){$('bkMsg').textContent=t}
+$('bkOut').addEventListener('click',()=>{const b=new Blob([JSON.stringify(bkData())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='해방일지-백업-'+dkey(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);bkMsg('백업 파일을 받았어요.')});
+$('bkCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(bkData()));bkMsg('백업 내용을 복사했어요.')}catch(e){$('bkText').value=JSON.stringify(bkData());bkMsg('복사가 막혀서 아래 칸에 넣었어요. 직접 복사해 주세요.')}});
+let bkArm=0;
+function restore(txt){let d;try{d=JSON.parse(txt)}catch(e){bkMsg('백업 내용을 읽을 수 없어요.');return}if(!d||d.app!=='maple-liberation'||!d.state){bkMsg('해방 일지 백업이 아니에요.');return}
+  if(Date.now()-bkArm>5000){bkArm=Date.now();bkMsg('지금 폰의 기록을 백업 내용으로 바꿔요. 한 번 더 누르면 복원해요.');return}bkArm=0;
+  S=merge(d.state);logs=d.logs&&typeof d.logs==='object'?d.logs:{};rlogs=d.rlogs&&typeof d.rlogs==='object'?d.rlogs:{};if(d.api){LS.set('lib-api',d.api);applyApi(d.api)}S.mode='settings';save();render();$('bkText').value='';bkMsg('복원했어요.')}
+let bkPending='';
+$('bkIn').addEventListener('click',()=>restore($('bkText').value.trim()));
+$('bkFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;bkPending=await f.text();$('bkText').value=bkPending;e.target.value='';bkMsg('파일을 읽었어요. "붙여넣은 내용으로 복원"을 눌러 주세요.')});
+
+{const ap=LS.get('lib-api',null);if(ap){applyApi(ap)}}
+render();sync('이 폰에만 저장돼요');
+
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
