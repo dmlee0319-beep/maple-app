@@ -75,6 +75,7 @@ tfoot td{border:0;font-weight:800;padding-top:10px}
 #confirm.on{display:block}
 #confirm .ck{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 12px}
 #confirm .ck label{flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;color:var(--ink);min-height:36px}
+.tiers{list-style:none;margin:0;padding:0}.tiers li{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.tiers li.got .tn{color:var(--coral)}.tiers .tn{font-weight:800}.tiers .rw{font-size:13px;color:var(--mute)}.tiers .tp{font-weight:800;white-space:nowrap}.tiers li:not(.got){opacity:.6}
 .empty-log{color:var(--mute);font-size:15px}
 @media(max-width:760px){.hero .wrap,main .wrap{grid-template-columns:minmax(0,1fr)}.big{font-size:44px}h1{font-size:34px}}
 @media(max-width:480px){.steps span{font-size:10px;padding:0 2px}}
@@ -84,8 +85,11 @@ tfoot td{border:0;font-weight:800;padding-top:10px}
 <header><div class="wrap">
   <div class="top"><h1>챌섭5 프로젝트</h1><span id="sync">불러오는 중…</span></div>
   <nav role="tablist" id="tabs">
+    <button role="tab" data-m="forecast">예측</button>
     <button role="tab" data-m="genesis">제네시스</button>
-    <button role="tab" data-m="revenue">보스 수익·쇼핑</button>
+    <button role="tab" data-m="revenue">보스 수익</button>
+    <button role="tab" data-m="budget">가계부</button>
+    <button role="tab" data-m="mission">챌섭 미션</button>
     <button role="tab" data-m="settings">설정</button>
   </nav>
 </div></header>
@@ -126,8 +130,13 @@ tfoot td{border:0;font-weight:800;padding-top:10px}
   <section class="full">
     <div class="row" style="justify-content:space-between;align-items:center;margin:0">
       <h2 style="margin:0">주차별 클리어 기록</h2>
-      <button class="btn" id="logBtn">이번 주 클리어 기록하기</button>
     </div>
+    <div class="row" style="margin:12px 0 0;align-items:center">
+      <label style="flex:1 1 160px">주차 (시즌5, 26.12.17 시작)<select id="cfWk"></select></label>
+      <button class="btn" id="logBtn">이 주 기록하기</button>
+      <label class="chk" style="flex:1 1 100%"><input type="checkbox" id="cfSame">이전 주와 동일 (체크하면 지난 기록 그대로 이 주에 저장)</label>
+    </div>
+    <p class="note" id="cfMsg" style="color:var(--ink)"></p>
     <div id="confirm">
       <div><b id="cfWeek"></b> 에 잡은 보스를 확인하세요.</div>
       <div class="ck" id="cfList"></div>
@@ -135,10 +144,11 @@ tfoot td{border:0;font-weight:800;padding-top:10px}
         <span>합계 <b id="cfSum"></b></span>
         <button class="btn sm" id="cfOk">저장하고 진행도에 더하기</button>
         <button class="btn ghost sm" id="cfNo">취소</button>
+        <button class="btn ghost sm" id="cfDel" hidden>이 주 기록 지우기</button>
       </div>
     </div>
     <ul class="log" id="log"></ul>
-    <p class="note">기록을 저장하면 그 주 획득량이 진행도에 더해지고, 기록을 지우면 다시 빠집니다. 같은 주에 다시 기록하면 덮어씁니다.</p>
+    <p class="note">시즌5 시작 주(26.12.17)부터 5주차까지는 미리 열려 있어서, 앞으로 잡을 주도 미리 기록해 볼 수 있어요. 미리 기록한 주는 예상 해방일 계산에서 실제 기록으로 보고 그다음 주부터 이어서 계산해요. 기록하면 그 주 획득량이 진행도에 더해져요. '수정'을 누르면 그 주 보스를 다시 고르거나 기록을 지울 수 있어요.</p>
   </section>
 </div></main>
 
@@ -199,16 +209,169 @@ tfoot td{border:0;font-weight:800;padding-top:10px}
     <ul class="log" id="rlLog"></ul>
     <p class="note">막대는 기록한 주 중 가장 많이 번 주를 기준으로 한 길이예요. 같은 주에 다시 기록하면 덮어씁니다.</p>
   </section>
+</div></main>
+</div>
+
+<div id="fc" hidden>
+<div class="hero"><div class="wrap">
+  <div>
+    <div class="lbl" id="fcWho">챌섭 캐릭터</div>
+    <div class="big" id="fcNeed">-</div>
+    <div class="sub" id="fcNeedSub"></div>
+  </div>
+  <div>
+    <div class="lbl">최근 실제 페이스</div>
+    <div class="sub" id="fcPace"></div>
+    <div class="nums"><span id="fcLv"></span><span id="fcAt"></span></div>
+  </div>
+</div></div>
+<main><div class="wrap">
+  <section class="full">
+    <div class="row">
+      <label>챌섭 캐릭터 닉네임<input id="fcName" maxlength="20" autocomplete="off"></label>
+      <button class="btn" id="fcGo">갱신</button>
+    </div>
+    <p class="note" id="fcMsg" style="font-size:15px;color:var(--ink)"></p>
+    <div class="row">
+      <label>목표 레벨<select id="fcTgt"></select></label>
+      <label>목표 날짜<input id="fcDate" type="date"></label>
+      <label>사냥 1시간에 오르는 % (지금 레벨 기준)<input id="fcHr" type="number" min="0" step="0.1" inputmode="decimal" placeholder="예: 3.5"></label>
+    </div>
+    <p class="note">갱신을 누를 때만 넥슨 API를 불러요. 처음엔 지난 7일 기록을 받고, 그다음부턴 빠진 날짜만 받아요. '최근 실제 페이스'는 그 기록으로 계산한 하루 평균 획득 경험치라, 일퀘·몬파·이벤트·사냥을 지금처럼 하는 걸 모두 포함한 값이에요.</p>
+  </section>
+  <section>
+    <h2>목표까지</h2>
+    <ul class="log" id="fcGoal"></ul>
+  </section>
+  <section>
+    <h2>지금 페이스면</h2>
+    <ul class="log" id="fcMiles"></ul>
+    <p class="note">레벨별 필요 경험치 표로 계산해서 고레벨로 갈수록 느려지는 것까지 반영했어요.</p>
+  </section>
+  <section>
+    <h2>미션 티어</h2>
+    <div id="fcTier"></div>
+    <h2 style="font-size:20px;margin:16px 0 8px">다음 티어까지 할 일</h2>
+    <ul class="log" id="fcTodo"></ul>
+  </section>
+  <section>
+    <h2>해방과 쇼핑</h2>
+    <ul class="log" id="fcMore"></ul>
+  </section>
+  <section class="full">
+    <h2>최근 기록</h2>
+    <ul class="log" id="fcHist"></ul>
+    <p class="note">필요 경험치 표: Lv.200~300 (meaegi.com 경험치표, maple.ai.kr 계산기와 260~284 값 일치 확인). 299→300은 12월 17일 패치 반영값이에요. Lv.200 미만은 경험치가 작아 200부터 계산해요.</p>
+  </section>
+</div></main>
+</div>
+
+<div id="bud" hidden>
+<div class="hero"><div class="wrap">
+  <div>
+    <div class="lbl">시즌 끝(27.03.17)까지 쓸 수 있는 총 예산</div>
+    <div class="big" id="bdTotal">-</div>
+    <div class="sub" id="bdSub"></div>
+  </div>
+  <div>
+    <div class="lbl">주간 순수입 (고정수입 − 고정지출)</div>
+    <div class="sub" id="bdNet"></div>
+    <div class="nums"><span id="bdWeeks"></span><span id="bdShop"></span></div>
+  </div>
+</div></div>
+<main><div class="wrap">
+  <section class="full">
+    <div class="row" style="margin:0">
+      <label>지금 가진 메소<input id="bdHave" type="number" min="0" inputmode="numeric" placeholder="예: 3000000000"></label>
+    </div>
+    <p class="note">지출을 기록하거나 쇼핑 목록에서 '샀어요'를 누르면 자동으로 빠지고, 기록을 지우면 돌아와요.</p>
+  </section>
+  <section>
+    <h2>고정수입</h2>
+    <ul class="log" id="bdInc"></ul>
+    <div class="row" style="margin-top:10px">
+      <label>항목<input id="bdIncN" placeholder="예: 사냥 메소"></label>
+      <label>금액 (메소)<input id="bdIncA" type="number" min="0" inputmode="numeric"></label>
+      <label style="flex:0 1 90px">주기<select id="bdIncP"><option value="w">매주</option><option value="m">매달</option></select></label>
+      <button class="btn ghost" id="bdIncAdd">추가</button>
+    </div>
+  </section>
+  <section>
+    <h2>고정지출</h2>
+    <ul class="log" id="bdOut"></ul>
+    <div class="row" style="margin-top:10px">
+      <label>항목<input id="bdOutN" placeholder="예: 주간 큐브"></label>
+      <label>금액 (메소)<input id="bdOutA" type="number" min="0" inputmode="numeric"></label>
+      <label style="flex:0 1 90px">주기<select id="bdOutP"><option value="w">매주</option><option value="m">매달</option></select></label>
+      <button class="btn ghost" id="bdOutAdd">추가</button>
+    </div>
+  </section>
   <section class="full">
     <h2>쇼핑 계획</h2>
     <div class="row">
-      <label>지금 가진 메소<input id="rvHave" type="number" min="0" inputmode="numeric" placeholder="예: 3000000000"></label>
       <label>품목<input id="rvItem" placeholder="예: 에테르넬 방어구"></label>
       <label>가격 (메소)<input id="rvPrice" type="number" min="0" inputmode="numeric"></label>
       <button class="btn" id="rvAdd">추가</button>
     </div>
     <ul class="log" id="rvWish"></ul>
-    <p class="note">위에서부터 순서대로 산다고 보고, 지금 메소와 월드 주간 수익으로 각 품목을 언제 살 수 있는지 보여 줘요. 경매장 시세는 자동으로 가져올 수 없어서 직접 넣어 주세요.</p>
+    <p class="note">위에서부터 순서대로 산다고 보고, 지금 가진 메소와 위의 주간 순수입(고정수입 − 고정지출)으로 각 품목을 언제 살 수 있는지 보여 줘요. 샀으면 '샀어요'를 누르면 지출 기록으로 옮겨지고 가진 메소에서 빠져요. 경매장 시세는 직접 넣어 주세요.</p>
+  </section>
+  <section class="full">
+    <h2>주간 점검</h2>
+    <div class="scroll"><table><thead><tr><th>주차</th><th style="text-align:right">이 주 지출</th><th style="text-align:right">주 시작 예상 보유</th><th style="text-align:right">쇼핑 후 남는 돈</th></tr></thead><tbody id="bdChk"></tbody></table></div>
+    <p class="note">목요일 리셋마다 주간 순수입이 들어온다고 보고, 매달 항목은 매달 1일에 계산해요. '이 주 지출'은 아래 지출 기록에서 그 주(목~수)에 적은 금액이에요. '쇼핑 후 남는 돈'은 그 주까지 쇼핑 목록을 위에서부터 살 수 있는 만큼 샀다고 본 값이에요.</p>
+  </section>
+  <section class="full">
+    <h2>지출 기록</h2>
+    <div class="row">
+      <label>날짜<input id="bdLogD" type="date"></label>
+      <label>무엇을 샀나<input id="bdLogN" placeholder="예: 에테르넬 투구"></label>
+      <label>금액 (메소)<input id="bdLogA" type="number" min="0" inputmode="numeric"></label>
+      <button class="btn" id="bdLogAdd">기록</button>
+    </div>
+    <div id="bdLogSum" class="sub" style="margin:4px 0"></div>
+    <ul class="log" id="bdLog"></ul>
+  </section>
+</div></main>
+</div>
+
+<div id="mis" hidden>
+<div class="hero"><div class="wrap">
+  <div>
+    <div class="lbl">챌린저스 월드 시즌5 미션 포인트 (26.12.17 ~ 27.03.17)</div>
+    <div class="big" id="msPt">-</div>
+    <div class="sub" id="msTier"></div>
+  </div>
+  <div>
+    <div class="lbl" id="msNextLbl">다음 티어까지</div>
+    <div class="bar" style="height:14px;background:#24504d"><i id="msBar" style="background:var(--mint)"></i></div>
+    <div class="nums"><span id="msSplit"></span><span id="msCoin"></span></div>
+  </div>
+</div></div>
+<main><div class="wrap">
+  <section>
+    <h2>레벨 미션</h2>
+    <div class="row">
+      <label>목표(또는 현재) 레벨<select id="msLv"></select></label>
+    </div>
+    <div class="row" style="margin:0">
+      <label>API 캐릭터 레벨로 맞추기<select id="msFrom"></select></label>
+    </div>
+    <p class="note">Lv.260부터 고른 구간까지의 보상을 모두 더해요. 285 이상은 경험치 50%·20% 구간 보상도 따로 있어요.</p>
+  </section>
+  <section>
+    <div class="row" style="justify-content:space-between;align-items:center;margin:0 0 8px">
+      <h2 style="margin:0">보스 미션</h2>
+      <button class="btn ghost sm" id="msImport">보스 수익 탭에서 가져오기</button>
+    </div>
+    <table><thead><tr><th>보스</th><th>최고 클리어</th><th style="text-align:right">포인트</th></tr></thead><tbody id="msBoss"></tbody>
+    <tfoot><tr><td colspan="2">보스 합계</td><td class="n" id="msBossSum"></td></tr></tfoot></table>
+    <p class="note">시즌 중 해당 난이도를 한 번 잡으면 완료되고, 아래 난이도 미션도 함께 완료돼요. '가져오기'는 지금 고른 캐릭터의 보스 수익 설정을 옮겨 와요.</p>
+  </section>
+  <section class="full">
+    <h2>티어와 보상</h2>
+    <ul class="tiers" id="msTiers"></ul>
+    <p class="note">포인트·코인·티어 기준은 meaegi.com 시즌5 미션 계산기 기준이고, 보상은 주요 품목만 옮겼어요. 인게임과 다르면 알려 주세요.</p>
   </section>
 </div></main>
 </div>
@@ -228,7 +391,7 @@ tfoot td{border:0;font-weight:800;padding-top:10px}
     </div>
     <p class="note" id="apiMsg" style="font-size:15px;color:var(--ink)"></p>
     <div id="apiPick"></div>
-    <p class="note">키는 이 폰의 브라우저 저장소에만 저장되고, 넥슨 서버(open.api.nexon.com)로만 보내져요. 고른 캐릭터는 '보스 수익·쇼핑' 탭 캐릭터 목록에 이름으로 추가되고, 직업·레벨·전투력이 함께 표시돼요.</p>
+    <p class="note">키는 이 폰의 브라우저 저장소에만 저장되고, 넥슨 서버(open.api.nexon.com)로만 보내져요. 고른 캐릭터는 '보스 수익' 탭 캐릭터 목록에 이름으로 추가되고, 직업·레벨·전투력이 함께 표시돼요.</p>
   </section>
   <section class="full">
     <h2>백업과 복원</h2>
@@ -263,21 +426,21 @@ const total=m=>MODES[m].stages.reduce((a,s)=>a+s[1],0);
 function blank(){const s={mode:'genesis',m:{}};for(const k in MODES){const M=MODES[k],b={};for(const [id,,d] of M.bosses){const ds=Object.keys(d);b[id]={on:true,diff:ds[ds.length-1],party:1}}if(M.monthly){const ds=Object.keys(M.monthly[2]);b[M.monthly[0]]={on:false,diff:ds[0],party:1}}s.m[k]={acc:0,pass:false,thisWeek:true,b}}return s}
 let S=blank(),logs={};
 try{const l=JSON.parse(localStorage.getItem('lib-state')||'null');if(l)S=merge(l);const g=JSON.parse(localStorage.getItem('lib-logs')||'null');if(g)logs=g;const q=JSON.parse(localStorage.getItem('lib-rlogs')||'null');if(q)window.__rl=q}catch(e){}
-function merge(x){const b=blank();if(x&&x.m){b.mode=(MODES[x.mode]||x.mode==='revenue'||x.mode==='settings')?x.mode:'genesis';if(x.rev&&typeof x.rev==='object')b.rev=JSON.parse(JSON.stringify(x.rev));for(const k in b.m){const v=x.m[k];if(!v)continue;Object.assign(b.m[k],{acc:+v.acc||0,pass:!!v.pass,thisWeek:v.thisWeek!==false});for(const id in b.m[k].b)if(v.b&&v.b[id])Object.assign(b.m[k].b[id],v.b[id])}}return b}
+function merge(x){const b=blank();if(x&&x.m){b.mode=(MODES[x.mode]||['revenue','settings','mission','forecast','budget'].includes(x.mode))?x.mode:'genesis';if(x.bud&&typeof x.bud==='object')b.bud=JSON.parse(JSON.stringify(x.bud));if(x.fc&&typeof x.fc==='object')b.fc=JSON.parse(JSON.stringify(x.fc));if(x.mis&&typeof x.mis==='object')b.mis=JSON.parse(JSON.stringify(x.mis));if(x.rev&&typeof x.rev==='object')b.rev=JSON.parse(JSON.stringify(x.rev));for(const k in b.m){const v=x.m[k];if(!v)continue;Object.assign(b.m[k],{acc:+v.acc||0,pass:!!v.pass,thisWeek:v.thisWeek!==false});for(const id in b.m[k].b)if(v.b&&v.b[id])Object.assign(b.m[k].b[id],v.b[id])}}return b}
 
 function amt(m,id,diff,party){const M=MODES[m];const row=M.bosses.find(r=>r[0]===id)||(M.monthly&&M.monthly[0]===id?M.monthly:null);if(!row)return 0;const base=row[2][diff]||0;const mult=M.pass&&S.m[m].pass?M.pass:1;return Math.floor(base*mult/party)}
 function weekly(m){let s=0;for(const [id] of MODES[m].bosses){const c=S.m[m].b[id];if(c.on)s+=amt(m,id,c.diff,c.party)}return s}
 function monthlyAmt(m){const M=MODES[m];if(!M.monthly)return 0;const c=S.m[m].b[M.monthly[0]];return c.on?amt(m,M.monthly[0],c.diff,c.party):0}
 
 function project(m){const st=S.m[m],need=total(m)-st.acc;if(need<=0)return{done:true};const w=weekly(m),mo=monthlyAmt(m);if(w+mo<=0)return{none:true};
-  const r0=resetOf(new Date());let acc=0,lastMo=-1,i=st.thisWeek?0:1;
+  const r0=resetOf(new Date());let acc=0,lastMo=-1,i=st.thisWeek?0:1;for(const k of Object.keys(logs))if(k.endsWith('_'+m)){const [y,mm,dd]=k.slice(0,10).split('-').map(Number),n=Math.round((new Date(y,mm-1,dd)-r0)/6048e5);if(n>=0)i=Math.max(i,n+1)}
   for(;i<600;i++){const d=new Date(r0);d.setDate(d.getDate()+7*i);acc+=w;const mk=d.getFullYear()*12+d.getMonth();if(mo&&mk!==lastMo){acc+=mo;lastMo=mk}if(acc>=need)return{d,weeks:i+(st.thisWeek?1:0)}}
   return{far:true}}
 
 function stageOf(m,acc){let a=acc;const sg=MODES[m].stages;for(let i=0;i<sg.length;i++){if(a<sg[i][1])return[i,a];a-=sg[i][1]}return[sg.length-1,sg[sg.length-1][1]]}
 
 function render(){const m=S.mode;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.m===m);
-  const isR=m==='revenue',isS=m==='settings';$('rev').hidden=!isR;$('set').hidden=!isS;$('libHero').hidden=isR||isS;$('libMain').hidden=isR||isS;if(isR){renderRev();return}if(isS){renderSet();return}
+  const isR=m==='revenue',isS=m==='settings',isM=m==='mission',isF=m==='forecast',isB=m==='budget';$('rev').hidden=!isR;$('set').hidden=!isS;$('mis').hidden=!isM;$('fc').hidden=!isF;$('bud').hidden=!isB;$('libHero').hidden=isR||isS||isM||isF||isB;$('libMain').hidden=isR||isS||isM||isF||isB;if(isB){renderBud();return}if(isR){renderRev();return}if(isM){renderMis();return}if(isF){renderFc();return}if(isS){renderSet();return}
   const M=MODES[m],st=S.m[m];
   const T=total(m),[si,sh]=stageOf(m,st.acc);
   $('stage').innerHTML=M.stages.map((s,i)=>`<option value="${i}">${i+1}단계 · ${s[0]} (${fmt(s[1])})</option>`).join('');
@@ -303,10 +466,10 @@ function render(){const m=S.mode;for(const b of document.querySelectorAll('#tabs
   else if(p.none){$('eta').textContent='-';$('etaSub').textContent='잡는 보스를 하나 이상 골라 주세요.'}
   else if(p.far){$('eta').textContent='10년 이상';$('etaSub').textContent='보스 구성을 늘려 보세요.'}
   else{$('eta').textContent=dtxt(p.d)+' 주';const days=Math.ceil((p.d-new Date(new Date().toDateString()))/864e5);$('etaSub').innerHTML=`앞으로 <b>${p.weeks}주</b> · 약 ${Math.max(0,days)}일 남음`}
-  renderLog()}
+  renderWk();renderLog()}
 
 function renderLog(){const arr=Object.entries(logs).filter(x=>MODES[x[1].mode]).sort((a,b)=>b[0]<a[0]?-1:1);
-  $('log').innerHTML=arr.length?arr.map(([k,v])=>`<li><div><div class="w">${esc(v.week)} 주 · ${esc(MODES[v.mode]?MODES[v.mode].name:v.mode)}</div><div class="d">${v.items.map(i=>esc(i.n+' '+i.diff+(i.party>1?' '+i.party+'인':''))).join(', ')}</div></div><div class="t">+${fmt(+v.total||0)}</div><button class="btn ghost sm" data-del="${esc(k)}">지우기</button></li>`).join(''):'<li class="empty-log">아직 기록이 없어요. 이번 주 보스를 잡고 기록해 보세요.</li>'}
+  $('log').innerHTML=arr.length?arr.map(([k,v])=>`<li><div><div class="w">${esc(v.week)} 주 · ${esc(MODES[v.mode]?MODES[v.mode].name:v.mode)}${v.same?' · 이전 주와 동일':''}</div><div class="d">${v.items.map(i=>esc(i.n+' '+i.diff+(i.party>1?' '+i.party+'인':''))).join(', ')}</div></div><div class="t">+${fmt(+v.total||0)}</div><button class="btn ghost sm" data-edit="${esc(k)}">수정</button></li>`).join(''):'<li class="empty-log">아직 기록이 없어요. 이번 주 보스를 잡고 기록해 보세요.</li>'}
 
 let saveT;
 function save(){try{localStorage.setItem('lib-state',JSON.stringify(S));localStorage.setItem('lib-logs',JSON.stringify(logs));localStorage.setItem('lib-rlogs',JSON.stringify(rlogs))}catch(e){}
@@ -321,20 +484,33 @@ $('pass').addEventListener('change',e=>{S.m[S.mode].pass=e.target.checked;save()
 $('thisWeek').addEventListener('change',e=>{S.m[S.mode].thisWeek=e.target.checked;save();render()});
 $('bosses').addEventListener('change',e=>{const tr=e.target.closest('tr'),k=e.target.dataset.k;if(!tr||!k)return;const c=S.m[S.mode].b[tr.dataset.id];c[k]=k==='on'?e.target.checked:k==='party'?+e.target.value:e.target.value;save();render()});
 
+let wkSel='';
+function selWk(){const cur=dkey(resetOf(new Date()));if(!wkSel)wkSel=cur;const [y,m,d]=wkSel.split('-').map(Number);return new Date(y,m-1,d)}
+function prevLog(m,wk){const ks=Object.keys(logs).filter(k=>k.endsWith('_'+m)&&k.slice(0,10)<dkey(wk)).sort();return ks.length?logs[ks[ks.length-1]]:null}
+function renderWk(){const m=S.mode;if(!MODES[m])return;const r0=resetOf(new Date()),sel=selWk(),opts=[],S0=new Date(2026,11,17),top=new Date(Math.max(r0,new Date(2027,0,14)));for(let d=new Date(top);d>=S0;d.setDate(d.getDate()-7))opts.push(new Date(d))
+  $('cfWk').innerHTML=opts.map((d,i)=>{const k=dkey(d),has=logs[k+'_'+m];return`<option value="${k}" ${k===wkSel?'selected':''}>${Math.round((d-S0)/6048e5)+1}주차 · ${dtxt(d)}${k===dkey(r0)?' (이번 주)':d>r0?' (예정)':''}${has?' ✓':''}</option>`}).join('');
+  const cur=logs[dkey(sel)+'_'+m];$('cfSame').checked=!!(cur&&cur.same)}
 function cfItems(){const m=S.mode,M=MODES[m],rows=[...M.bosses];if(M.monthly)rows.push(M.monthly);return rows.filter(r=>S.m[m].b[r[0]].on)}
 function cfSum(){const m=S.mode;let s=0;for(const c of $('cfList').querySelectorAll('input:checked')){const b=S.m[m].b[c.value];s+=amt(m,c.value,b.diff,b.party)}$('cfSum').textContent=fmt(s);return s}
-$('logBtn').addEventListener('click',()=>{const m=S.mode,r=resetOf(new Date()),M=MODES[m];$('cfWeek').textContent=dtxt(r)+' 주 '+M.name;
-  $('cfList').innerHTML=cfItems().map(([id,n])=>{const c=S.m[m].b[id];const mon=M.monthly&&M.monthly[0]===id;return`<label><input type="checkbox" value="${id}" ${mon?'':'checked'}>${n.replace(' (월 1회)','')} ${c.diff} · ${fmt(amt(m,id,c.diff,c.party))}</label>`}).join('')||'<span>위 표에서 잡는 보스를 먼저 골라 주세요.</span>';
-  $('confirm').classList.add('on');cfSum()});
+$('logBtn').addEventListener('click',()=>{const m=S.mode,r=selWk(),M=MODES[m],ex=logs[dkey(r)+'_'+m],exIds=ex?new Set(ex.items.map(i=>i.id)):null;$('cfWeek').textContent=dtxt(r)+' 주 '+M.name;
+  $('cfList').innerHTML=cfItems().map(([id,n])=>{const c=S.m[m].b[id];const mon=M.monthly&&M.monthly[0]===id;return`<label><input type="checkbox" value="${id}" ${(exIds?exIds.has(id):!mon)?'checked':''}>${n.replace(' (월 1회)','')} ${c.diff} · ${fmt(amt(m,id,c.diff,c.party))}</label>`}).join('')||'<span>위 표에서 잡는 보스를 먼저 골라 주세요.</span>';
+  $('cfDel').hidden=!ex;$('cfOk').textContent=ex?'수정 저장':'저장하고 진행도에 더하기';$('confirm').classList.add('on');cfSum()});
 $('cfList').addEventListener('change',cfSum);
+$('cfWk').addEventListener('change',()=>{wkSel=$('cfWk').value;$('confirm').classList.remove('on');$('cfMsg').textContent='';render()});
+$('cfSame').addEventListener('change',()=>{const m=S.mode,r=selWk(),key=dkey(r)+'_'+m,st=S.m[m];
+  if($('cfSame').checked){const pv=prevLog(m,r);if(!pv){$('cfSame').checked=false;$('cfMsg').textContent='이전 주 기록이 없어요. 먼저 한 주를 기록해 주세요.';return}
+    if(logs[key])st.acc=Math.max(0,st.acc-(+logs[key].total||0));logs[key]={week:dtxt(r),mode:m,items:JSON.parse(JSON.stringify(pv.items)),total:+pv.total||0,at:Date.now(),same:true};st.acc+=+pv.total||0;st.thisWeek=false;$('cfMsg').textContent=`${pv.week} 주 기록을 그대로 ${dtxt(r)} 주에 저장했어요.`}
+  else if(logs[key]&&logs[key].same){st.acc=Math.max(0,st.acc-(+logs[key].total||0));delete logs[key];$('cfMsg').textContent='복사한 기록을 지웠어요.'}
+  $('confirm').classList.remove('on');save();render()});
 $('cfNo').addEventListener('click',()=>$('confirm').classList.remove('on'));
-$('cfOk').addEventListener('click',()=>{const m=S.mode,r=resetOf(new Date()),key=dkey(r)+'_'+m;const items=[];
+$('cfOk').addEventListener('click',()=>{const m=S.mode,r=selWk(),key=dkey(r)+'_'+m;const items=[];
   for(const c of $('cfList').querySelectorAll('input:checked')){const b=S.m[m].b[c.value],row=[...MODES[m].bosses,MODES[m].monthly||[]].find(x=>x[0]===c.value);items.push({id:c.value,n:row[1].replace(' (월 1회)',''),diff:b.diff,party:b.party,amt:amt(m,c.value,b.diff,b.party)})}
   if(!items.length)return;const tot=items.reduce((a,i)=>a+i.amt,0);
   if(logs[key])S.m[m].acc=Math.max(0,S.m[m].acc-(+logs[key].total||0));
-  logs[key]={week:dtxt(r),mode:m,items,total:tot,at:Date.now()};S.m[m].acc+=tot;S.m[m].thisWeek=false;
+  logs[key]={week:dtxt(r),mode:m,items,total:tot,at:Date.now()};S.m[m].acc+=tot;if(dkey(r)===dkey(resetOf(new Date())))S.m[m].thisWeek=false;
   $('confirm').classList.remove('on');save();render();});
-$('log').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.del;if(!k||!logs[k])return;const v=logs[k];if(MODES[v.mode])S.m[v.mode].acc=Math.max(0,S.m[v.mode].acc-(+v.total||0));delete logs[k];save();render()});
+$('log').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.edit;if(!k||!logs[k])return;wkSel=k.slice(0,10);render();$('logBtn').click();$('confirm').scrollIntoView({behavior:'smooth',block:'center'})});
+$('cfDel').addEventListener('click',()=>{const m=S.mode,k=dkey(selWk())+'_'+m,v=logs[k];if(!v)return;S.m[m].acc=Math.max(0,S.m[m].acc-(+v.total||0));delete logs[k];$('confirm').classList.remove('on');$('cfMsg').textContent=`${v.week} 주 기록을 지웠어요.`;save();render()});
 
 const RB=[['zakum','자쿰',{카오스:4.04}],['magnus','매그너스',{하드:4.28}],['papu','파풀라투스',{카오스:6.55}],['pierre','피에르',{카오스:4.08}],['banban','반반',{카오스:4.07}],['queen','블러디 퀸',{카오스:4.07}],['vellum','벨룸',{카오스:4.64}],
 ['lotus','스우',{노멀:8.35,하드:48.9,익스트림:545}],['damien','데미안',{노멀:8.75,하드:46.4}],['slime','가디언 엔젤 슬라임',{노멀:12.7,카오스:71.3}],['lucid','루시드',{이지:14.9,노멀:17.8,하드:59.7}],['will','윌',{이지:16.1,노멀:20.5,하드:73.2}],['dusk','더스크',{노멀:22,카오스:66.3}],['dunkel','듄켈',{노멀:23.7,하드:89.6}],['hilla','진 힐라',{노멀:67.6,하드:100}],
@@ -383,10 +559,6 @@ function renderRev(){const r=R(),ch=cur(),ed=$('rvEdit').checked,t=plan();
   $('rvMonth').innerHTML=`한 달 약 <b>${eok(mon)}</b> 메소`+(t.m?` (월간 보스 ${eok(t.m)} 포함)`:'');
   $('rvCube').innerHTML=`골드큐브 주 <b>${t.g}</b>개 · 월 약 ${Math.round(t.g*52/12)+t.gm}개<br>실버큐브 주 <b>${t.s}</b>개 · 월 약 ${Math.round(t.s*52/12)+t.sm}개`;
   $('rvCnt').textContent=`캐릭터 ${r.chars.length}개 · 보스 ${t.n}개`+(t.cutC||t.cutW?` · 판매 제한으로 ${t.cutC+t.cutW}개 제외`:'');
-  if(document.activeElement!==$('rvHave'))$('rvHave').value=r.have||'';
-  let bal=+r.have||0;const r0=resetOf(new Date());
-  $('rvWish').innerHTML=r.wish.length?r.wish.map((it,i)=>{bal-=it.price;let when;if(bal>=0)when='지금 살 수 있어요';else if(t.w<=0)when='보스를 골라 주세요';else{const k=Math.ceil(-bal/t.w);const d=new Date(r0);d.setDate(d.getDate()+7*k);when=`${k}주 뒤 · ${dtxt(d)} 주`}
-    return`<li><div><div class="w">${esc(it.name)}</div><div class="d">${when}</div></div><div class="t">${eok(it.price)}</div><div style="display:flex;gap:4px"><button class="btn ghost sm" data-mv="${i}" data-dir="-1" aria-label="위로">↑</button><button class="btn ghost sm" data-mv="${i}" data-dir="1" aria-label="아래로">↓</button><button class="btn ghost sm" data-rm="${i}">지우기</button></div></li>`}).join('')+`<li><div class="w">합계</div><div class="t">${eok(r.wish.reduce((a,x)=>a+x.price,0))}</div><div></div></li>`:'<li class="empty-log">사고 싶은 품목과 가격을 넣어 보세요.</li>';
   renderRl(t)}
 function renderRl(t){const arr=Object.entries(rlogs).sort((a,b)=>b[0]<a[0]?-1:1),mx=Math.max(1,...arr.map(x=>+x[1].meso||0));
   if(arr.length){const avg=arr.reduce((a,x)=>a+(+x[1].meso||0),0)/arr.length,gs=arr.reduce((a,x)=>a+(+x[1].g||0),0);
@@ -414,10 +586,152 @@ $('rvBody').addEventListener('change',e=>{const tr=e.target.closest('tr');if(!tr
   save();renderRev()});
 $('rvEdit').addEventListener('change',renderRev);
 $('rvScout').addEventListener('click',()=>{const n=cur().name;try{navigator.clipboard.writeText(n).then(()=>sync(`'${n}' 복사됨 · 스카우터 검색창에 붙여넣기`),()=>{})}catch(e){}});
-$('rvHave').addEventListener('input',()=>{R().have=Math.max(0,+$('rvHave').value||0);save();renderRev()});
-$('rvAdd').addEventListener('click',()=>{const n=$('rvItem').value.trim(),p=Math.max(0,+$('rvPrice').value||0);if(!n||!p)return;R().wish.push({name:n.slice(0,60),price:p});$('rvItem').value='';$('rvPrice').value='';save();renderRev()});
-$('rvWish').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=R().wish;if(b.dataset.rm!=null)w.splice(+b.dataset.rm,1);else if(b.dataset.mv!=null){const i=+b.dataset.mv,j=i+ +b.dataset.dir;if(j<0||j>=w.length)return;[w[i],w[j]]=[w[j],w[i]]}save();renderRev()});
+$('rvAdd').addEventListener('click',()=>{const n=$('rvItem').value.trim(),p=Math.max(0,+$('rvPrice').value||0);if(!n||!p)return;R().wish.push({name:n.slice(0,60),price:p});$('rvItem').value='';$('rvPrice').value='';save();renderBud()});
+$('rvWish').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=R().wish;if(b.dataset.rm!=null)w.splice(+b.dataset.rm,1);else if(b.dataset.buy!=null){const it=w.splice(+b.dataset.buy,1)[0];B_().log.push({id:Date.now().toString(36),date:dkey(new Date()),name:it.name,amt:it.price});const r=R();r.have=Math.max(0,(+r.have||0)-it.price)}else if(b.dataset.mv!=null){const i=+b.dataset.mv,j=i+ +b.dataset.dir;if(j<0||j>=w.length)return;[w[i],w[j]]=[w[j],w[i]]}save();renderBud()});
 
+
+// ---- 챌섭 미션 (시즌5) ----
+const MLV=(()=>{const r=[['260',3000,3000]];const add=(a,b,p,c)=>{for(let l=a;l<=b;l++)r.push([String(l),p,c])};add(261,269,300,300);add(270,274,700,500);add(275,279,1000,700);add(280,284,1500,1000);
+  r.push(['285',2000,1000],['285 50%',1000,700]);for(let l=286;l<=289;l++)r.push([String(l),1000,700],[l+' 50%',1000,700]);
+  r.push(['290',2000,1000]);for(const q of[20,40,60,80])r.push(['290 '+q+'%',600,400]);for(const l of[291,292]){r.push([String(l),600,400]);for(const q of[20,40,60,80])r.push([l+' '+q+'%',600,400])}
+  r.push(['293',600,400]);for(const q of[20,40,60,80])r.push(['293 '+q+'%',800,500]);r.push(['294',800,500]);for(const q of[20,40,60,80])r.push(['294 '+q+'%',800,500]);r.push(['295',1000,500]);return r})();
+const MB=[['hilde','힐데',[['노멀',5000,1200,10],['하드',9000,3000,40],['익스트림',13000,5000,80]]],['star','찬란한 흉성',[['노멀',15000,5000,80]]],['bellona','벨로나',[['이지',9000,3000,40]]],['kaling','카링',[['이지',9000,3000,40]]],
+ ['first','최초의 대적자',[['이지',7000,2000,25],['노멀',12000,4000,70]]],['kalos','칼로스',[['이지',7000,2000,25],['노멀',10000,3500,60]]],['seren','세렌',[['노멀',6000,1400,20],['하드',8000,2500,30]]],['bm','검은 마법사',[['하드',6000,1400,20]]],
+ ['meirin','메이린',[['노멀',1000,300,0]]],['dunkel','듄켈',[['노멀',1000,300,0],['하드',3000,1000,0]]],['hilla','진 힐라',[['노멀',2000,600,0],['하드',3000,1000,0]]],['dusk','더스크',[['노멀',1000,300,0],['카오스',2500,600,0]]],
+ ['will','윌',[['이지',500,200,0],['노멀',1000,300,0],['하드',2500,600,0]]],['lucid','루시드',[['이지',500,200,0],['노멀',1000,300,0],['하드',2000,600,0]]],['slime','가디언 엔젤 슬라임',[['노멀',500,200,0],['카오스',2500,600,0]]],
+ ['damien','데미안',[['노멀',400,200,0],['하드',1500,400,0]]],['lotus','스우',[['노멀',400,200,0],['하드',1500,400,0],['익스트림',15000,5000,80]]],['papu','파풀라투스',[['카오스',300,200,0]]],['vellum','벨룸',[['카오스',250,200,0]]],['magnus','매그너스',[['하드',250,200,0]]],['zakum','자쿰',[['카오스',100,100,0]]]];
+const TIERS=[['브론즈',5000,''],['실버',10000,''],['골드',15000,''],['플래티넘',20000,''],['에메랄드',30000,'챌린저스 전직 세트 · 200레벨 성장의 비약 20개 · 카르마 레전드리 잠재 주문서 · 카르마 블랙 큐브 30개'],['사파이어',40000,'카르마 레전드리 잠재 주문서 · 카르마 에디셔널 유니크 잠재 주문서'],['다이아몬드',50000,'카르마 화이트 에디셔널 큐브 30개 · 하트 강화 모듈(플라즈마)'],['마스터',70000,'챌린저스 전직 세트 · 카르마 블랙 큐브 30개 · 화이트 에디셔널 큐브 30개 · 메멘토 방어구 18성 주문서 3개 · 250레벨 성장의 비약'],['그랜드마스터',110000,'솔 야누스 스킬 20레벨 주문서'],['챌린저',150000,'HEXA 스탯 주스탯 8레벨 주문서']];
+function M_(){let m=S.mis;if(!m||typeof m!=='object')m=S.mis={};if(!MLV.some(r=>r[0]===m.lv))m.lv='260';m.b=m.b&&typeof m.b==='object'?m.b:{};return m}
+function misCalc(){const m=M_();let lp=0,lc=0;for(const r of MLV){lp+=r[1];lc+=r[2];if(r[0]===m.lv)break}let bp=0,bc=0,ba=0;
+  for(const [id,,ds] of MB){const k=ds.findIndex(d=>d[0]===m.b[id]);for(let i=0;i<=k;i++){bp+=ds[i][1];bc+=ds[i][2];ba+=ds[i][3]}}return{lp,lc,bp,bc,ba,pt:lp+bp}}
+function renderMis(){const m=M_(),t=misCalc();
+  $('msLv').innerHTML=MLV.map(r=>`<option ${r[0]===m.lv?'selected':''}>${r[0]}</option>`).join('');
+  const ch=R().chars.filter(c=>API[c.name]);$('msFrom').innerHTML='<option value="">고르기</option>'+ch.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} · Lv.${+API[c.name].lv}</option>`).join('');$('msFrom').disabled=!ch.length;
+  $('msBoss').innerHTML=MB.map(([id,n,ds])=>{const k=ds.findIndex(d=>d[0]===m.b[id]);let p=0;for(let i=0;i<=k;i++)p+=ds[i][1];return`<tr class="${k<0?'off':''}" data-id="${id}"><td>${n}</td><td><select aria-label="${n} 최고 클리어"><option value="">안 함</option>${ds.map(d=>`<option ${d[0]===m.b[id]?'selected':''}>${d[0]}</option>`).join('')}</select></td><td class="n">${k<0?'-':fmt(p)}</td></tr>`}).join('');
+  $('msBossSum').textContent=fmt(t.bp);
+  const got=TIERS.filter(x=>t.pt>=x[1]),cur=got[got.length-1],nx=TIERS.find(x=>t.pt<x[1]);
+  $('msPt').textContent=fmt(t.pt)+'점';
+  $('msTier').innerHTML=cur?`<b>${cur[0]}</b> 티어 달성`:'아직 티어 없음';
+  if(nx){const lo=cur?cur[1]:0;$('msNextLbl').textContent=`${nx[0]}까지 ${fmt(nx[1]-t.pt)}점`;$('msBar').style.width=((t.pt-lo)/(nx[1]-lo)*100)+'%'}else{$('msNextLbl').textContent='최고 티어 달성';$('msBar').style.width='100%'}
+  $('msSplit').textContent=`레벨 ${fmt(t.lp)} + 보스 ${fmt(t.bp)}`;$('msCoin').textContent=`코인 ${fmt(t.lc+t.bc)} · 상급 코인 ${fmt(t.ba)}`;
+  $('msTiers').innerHTML=TIERS.map(x=>`<li class="${t.pt>=x[1]?'got':''}"><span class="tn">${x[0]}</span><span class="rw">${x[2]||'-'}</span><span class="tp">${fmt(x[1])}</span></li>`).join('')}
+$('msLv').addEventListener('change',()=>{M_().lv=$('msLv').value;save();renderMis()});
+$('msFrom').addEventListener('change',()=>{const a=API[$('msFrom').value];if(!a)return;const lv=Math.min(295,Math.max(260,+a.lv||260));M_().lv=String(lv);save();renderMis()});
+$('msBoss').addEventListener('change',e=>{const tr=e.target.closest('tr');if(!tr)return;const m=M_();if(e.target.value)m.b[tr.dataset.id]=e.target.value;else delete m.b[tr.dataset.id];save();renderMis()});
+$('msImport').addEventListener('click',()=>{const ch=cur(),m=M_();let n=0;const RK={이지:0,노멀:1,하드:2,카오스:3,익스트림:4};for(const [id,,ds] of MB){const c=ch.b[id];if(!c||!c.on)continue;const ok=ds.filter(d=>RK[d[0]]<=RK[c.diff]);if(ok.length){m.b[id]=ok[ok.length-1][0];n++}}save();renderMis();sync(`${ch.name}의 보스 ${n}개를 가져왔어요`)});
+
+// ---- 예측 ----
+const SEASON_END=new Date(2027,2,17);
+const XP=[2207026470,2471869646,2768494003,3100713283,3472798876,3889534741,4356278909,4879032378,5464516263,6120258214,7344309856,8152183940,9048924173,10044305832,11149179473,13379015367,14583126750,15895608157,17326212891,18885572051,22662686461,24249074513,25946509728,27762765408,29706158986,35647390783,38142708137,40812697706,43669586545,46726457603,56071749123,57753901596,59486518643,61271114202,63109247628,75731097153,78003030067,80343120969,82753414598,85236017035,102283220442,105351717055,108512268566,111767636622,115120665720,138144798864,142289142829,146557817113,150954551626,155483188174,186579825808,192177220582,197942537199,203880813314,209997237713,216297154844,222786069489,229469651573,236353741120,243444353353,1731919984062,1749239183902,1766731575741,1784398891498,1802242880412,2342915744535,2366344901980,2390008350999,2413908434508,2438047518853,5412465491853,5466590146771,5521256048238,5576468608720,5632233294807,11377111255510,12514822381061,13766304619167,15142935081083,16657228589191,33647601750165,37012361925181,40713598117699,44784957929468,49263453722414,99512176519276,109463394171203,120409733588323,132450706947155,145695777641870,294305470836577,323736017920234,356109619712257,391720581683482,430892639851830,870403132500696,957443445750765,1053187790325841,1158506569358425,1274357226294267];
+const XMAX=200+XP.length; // 300
+const req=l=>XP[l-200];
+function cum(h){const lv=+h.lv||0;if(lv<200)return 0;let t=0;for(let l=200;l<Math.min(lv,XMAX);l++)t+=XP[l-200];if(lv<XMAX)t+=h.exp!=null&&+h.exp>=0?+h.exp:(+h.rate||0)/100*req(lv);return t}
+const cumLv=lv=>cum({lv,rate:0,exp:0});
+function lvAt(t){let l=200;while(l<XMAX&&t>=XP[l-200]){t-=XP[l-200];l++}return l>=XMAX?XMAX:l+t/XP[l-200]}
+const big=n=>{n=Math.max(0,n);if(n>=1e12){const j=n/1e12;return(j>=100?Math.round(j):j.toFixed(j>=10?1:2).replace(/\.?0+$/,''))+'조'}return eok(Math.round(n))};
+function F_(){let f=S.fc;if(!f||typeof f!=='object')f=S.fc={};f.name=String(f.name||'');f.hist=f.hist&&typeof f.hist==='object'?f.hist:{};f.tgt=Math.min(XMAX,Math.max(201,+f.tgt||270));if(!/^\d{4}-\d\d-\d\d$/.test(f.date||''))f.date=dkey(SEASON_END);f.hr=Math.max(0,+f.hr||0);return f}
+const dayN=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(new Date(y,m-1,d)/864e5)};
+const dOf=n=>{const d=new Date(n*864e5);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+(d.getHours()>=12?1:0))};
+function pace(){const f=F_(),ks=Object.keys(f.hist).sort().filter(k=>+f.hist[k].lv>=200).slice(-8);if(ks.length<2)return null;
+  const a=ks[0],b=ks[ks.length-1],days=dayN(b)-dayN(a);if(days<=0)return null;return{perDay:(cum(f.hist[b])-cum(f.hist[a]))/days,days,from:a,to:b}}
+const stepVal=k=>{const [l,q]=k.split(' ');return +l+(q?parseInt(q)/100:0)};
+function stepFor(x){let r=null;for(const s of MLV)if(stepVal(s[0])<=x+1e-9)r=s[0];return r}
+function misPts(lvKey,bossMap){let lp=0;if(lvKey)for(const r of MLV){lp+=r[1];if(r[0]===lvKey)break}let bp=0;for(const [id,,ds] of MB){const k=ds.findIndex(d=>d[0]===bossMap[id]);for(let i=0;i<=k;i++)bp+=ds[i][1]}return lp+bp}
+const tierOf=pt=>{const g=TIERS.filter(x=>pt>=x[1]);return g.length?g[g.length-1][0]:'없음'};
+const li=(w,d,t='')=>`<li><div><div class="w">${w}</div>${d?`<div class="d">${d}</div>`:''}</div><div class="t">${t}</div><div></div></li>`;
+function renderFc(){const f=F_(),ks=Object.keys(f.hist).sort(),last=ks.length?f.hist[ks[ks.length-1]]:null,pc=pace();
+  if(document.activeElement!==$('fcName'))$('fcName').value=f.name;
+  $('fcTgt').innerHTML=Array.from({length:XMAX-200},(_,i)=>201+i).map(l=>`<option ${l===f.tgt?'selected':''}>${l}</option>`).join('');
+  if(document.activeElement!==$('fcDate'))$('fcDate').value=f.date;if(document.activeElement!==$('fcHr'))$('fcHr').value=f.hr||'';
+  $('fcWho').textContent=(f.name?`${f.name}${f.world?' · '+f.world:''} → `:'')+`Lv.${f.tgt}까지 하루에 필요한 경험치`;
+  const today=new Date(new Date().toDateString()),tday=Math.round(today/864e5),[ty,tm,td]=f.date.split('-').map(Number),gd=Math.round(new Date(ty,tm-1,td)/864e5),left=gd-tday;
+  $('fcLv').textContent=last?`지금 Lv.${last.lv} · ${(+last.rate).toFixed(2)}%`:'';$('fcAt').textContent=f.at?`갱신 ${f.at}`:'';
+  if(!last){$('fcNeed').textContent='-';$('fcNeedSub').textContent='닉네임을 넣고 갱신을 눌러 주세요.';$('fcPace').textContent='-';for(const i of['fcGoal','fcMiles','fcTodo','fcHist'])$(i).innerHTML='';$('fcTier').innerHTML='';renderFcMore();return}
+  const now=cum(last),rem=cumLv(f.tgt)-now,curReq=+last.lv>=200&&+last.lv<XMAX?req(+last.lv):0,pct=v=>curReq?` (지금 레벨의 ${(v/curReq*100).toFixed(1)}%)`:'';
+  if(+last.lv<200){$('fcNeed').textContent='-';$('fcNeedSub').textContent='Lv.200부터 계산해요.'}
+  else if(rem<=0){$('fcNeed').textContent='달성';$('fcNeedSub').textContent=`이미 Lv.${f.tgt}를 넘었어요.`}
+  else if(left<=0){$('fcNeed').textContent='-';$('fcNeedSub').textContent='목표 날짜가 지났어요.'}
+  else{const need=rem/left;$('fcNeed').textContent=big(need);$('fcNeedSub').innerHTML=`남은 ${big(rem)} ÷ ${left}일${pct(need)}`}
+  $('fcPace').innerHTML=pc?`하루 평균 <b>${big(pc.perDay)}</b>${pct(pc.perDay)} · 최근 ${pc.days}일`:'이틀 이상 기록이 쌓이면 계산해요.';
+  // goal
+  const g=[];if(rem>0&&left>0&&+last.lv>=200){const need=rem/left;
+    if(pc){const diff=need-pc.perDay;g.push(diff<=0?li('지금 페이스로 충분해요',`하루 ${big(-diff)} 여유`):li('하루에 더 필요한 양',`${big(diff)}${pct(diff)}`));
+      if(pc.perDay>0){const dd=Math.ceil(rem/pc.perDay);g.push(li('지금 페이스면 목표 도달',`${dtxt(dOf(tday+dd))} · ${dd}일 뒤 (목표일보다 ${Math.abs(dd-left)}일 ${dd<=left?'빠름':'늦음'})`))}
+      if(f.hr>0&&curReq&&diff>0){const h=diff/(curReq*f.hr/100);g.push(li('추가 사냥 시간',`하루 약 ${h.toFixed(1)}시간 (시간당 ${f.hr}% 기준, 레벨이 오르면 % 효율은 떨어져요)`))}}
+    else g.push(li('하루 필요량',big(need)));
+    if(f.hr>0&&curReq){const h=need/(curReq*f.hr/100);g.push(li('사냥만으로 채우면',`하루 약 ${h.toFixed(1)}시간`))}}
+  $('fcGoal').innerHTML=g.join('')||li('-','');
+  // miles
+  const miles=[210,220,230,240,250,260,265,270,275,280,285,290,295,300].filter(x=>x>+last.lv);
+  $('fcMiles').innerHTML=!pc||pc.perDay<=0?li('기록이 더 쌓이면 보여요',''):miles.slice(0,6).map(x=>{const dd=Math.ceil((cumLv(x)-now)/pc.perDay);return li(`Lv.${x}`,`${dtxt(dOf(tday+dd))} · ${dd}일 뒤${tday+dd>Math.round(SEASON_END/864e5)?' (시즌 이후)':''}`)}).join('');
+  // tier
+  const m=M_(),endD=Math.round(SEASON_END/864e5),flNow=+last.lv+(+last.rate||0)/100,endLv=pc&&pc.perDay>0&&+last.lv>=200?lvAt(now+pc.perDay*Math.max(0,endD-tday)):flNow;
+  const nowPt=misPts(stepFor(flNow),m.b),endPt=misPts(stepFor(endLv),m.b),nx=TIERS.find(x=>endPt<x[1]);
+  $('fcTier').innerHTML=`<div class="sub">지금 <b>${fmt(nowPt)}</b>점 · ${tierOf(nowPt)}</div><div class="sub">시즌 끝 예상 Lv.${Math.floor(endLv)} · <b>${fmt(endPt)}</b>점 · ${tierOf(endPt)}</div><p class="note">보스는 '챌섭 미션' 탭에서 고른 최고 클리어 기준이에요.</p>`;
+  if(!nx)$('fcTodo').innerHTML=li('최고 티어까지 갈 수 있어요','');else{const need=nx[1]-endPt,opts=[];
+    for(const [id,n,ds] of MB){const k=ds.findIndex(d=>d[0]===m.b[id]);for(let j=k+1;j<ds.length;j++){let gg=0;for(let i=k+1;i<=j;i++)gg+=ds[i][1];opts.push({n,d:ds[j][0],g:gg})}}
+    const best={};for(const o of opts){const c=best[o.n];if(!c||(c.g<need?o.g>c.g:o.g>=need&&o.g<c.g))best[o.n]=o}
+    const list=Object.values(best).sort((a,b)=>(a.g>=need)-(b.g>=need)||Math.abs(a.g-need)-Math.abs(b.g-need)).slice(0,5);
+    $('fcTodo').innerHTML=li(`${nx[0]}까지 ${fmt(need)}점`,'')+list.map(o=>li(`${esc(o.n)} ${o.d}`,o.g>=need?'이것만 잡아도 달성':'남은 '+fmt(need-o.g)+'점','+'+fmt(o.g))).join('')}
+  $('fcHist').innerHTML=ks.slice().reverse().slice(0,10).map((k,i,arr)=>{const h=f.hist[k],p=arr[i+1]?f.hist[arr[i+1]]:null,gain=p&&+h.lv>=200&&+p.lv>=200?cum(h)-cum(p):null;return li(esc(k),`Lv.${+h.lv} · ${(+h.rate).toFixed(3)}%`,gain!=null?'+'+big(gain):'')}).join('');
+  renderFcMore()}
+function renderFcMore(){const pg=project('genesis'),pl=plan(),r=R(),more=[];
+  more.push(li('제네시스 해방',pg.done?'해방 완료':pg.none?'제네시스 탭에서 보스를 골라 주세요':pg.far?'10년 이상':dtxt(pg.d)+' 주 · '+pg.weeks+'주 뒤'));
+  let bal=+r.have||0;const r0=resetOf(new Date());for(const it of r.wish){bal-=it.price;let w;if(bal>=0)w='지금 살 수 있어요';else if(pl.w<=0)w='가계부 탭에서 수입을 넣어 주세요';else{const k=Math.ceil(-bal/pl.w),d=new Date(r0);d.setDate(d.getDate()+7*k);w=`${dtxt(d)} 주 · ${k}주 뒤`}more.push(li(esc(it.name),w,eok(it.price)))}
+  if(!r.wish.length)more.push('<li class="empty-log">쇼핑 목록은 가계부 탭에서 추가해요.</li>');$('fcMore').innerHTML=more.join('')}
+$('fcName').addEventListener('change',()=>{const f=F_(),v=$('fcName').value.trim();if(v!==f.name){S.fc={name:v,hist:{},tgt:f.tgt,date:f.date,hr:f.hr};save();renderFc()}});
+$('fcTgt').addEventListener('change',()=>{F_().tgt=+$('fcTgt').value;save();renderFc()});
+$('fcDate').addEventListener('change',()=>{if(/^\d{4}-\d\d-\d\d$/.test($('fcDate').value)){F_().date=$('fcDate').value;save();renderFc()}});
+$('fcHr').addEventListener('input',()=>{F_().hr=Math.max(0,+$('fcHr').value||0);save();renderFc()});
+$('fcGo').addEventListener('click',async()=>{const f=F_(),nm=$('fcName').value.trim();if(!nm){$('fcMsg').textContent='닉네임을 넣어 주세요.';return}
+  if(nm!==f.name)S.fc={name:nm,hist:{},tgt:f.tgt,date:f.date,hr:f.hr};const g=F_();$('fcGo').disabled=true;
+  const snap=b=>({lv:+b.character_level,rate:parseFloat(b.character_exp_rate)||0,exp:b.character_exp!=null?+b.character_exp:null});
+  try{if(!g.ocid){$('fcMsg').textContent='캐릭터 찾는 중…';const j=await nx('/id?character_name='+encodeURIComponent(nm));g.ocid=j.ocid}
+    const today=new Date(),days=[];for(let i=1;i<=7;i++){const d=new Date(today);d.setDate(d.getDate()-i);const k=dkey(d);if(!g.hist[k])days.push(k)}
+    let i=0;for(const k of days){i++;$('fcMsg').textContent=`지난 기록 받는 중… (${i}/${days.length})`;try{const b=await nx(`/character/basic?ocid=${encodeURIComponent(g.ocid)}&date=${k}`);if(b&&b.character_level)g.hist[k]=snap(b)}catch(e){if(/키/.test(e.message))throw e}await wait(250)}
+    $('fcMsg').textContent='오늘 정보 받는 중…';const b=await nx('/character/basic?ocid='+encodeURIComponent(g.ocid));g.hist[dkey(today)]=snap(b);g.world=b.world_name||'';g.cls=b.character_class||'';
+    const ks=Object.keys(g.hist).sort();if(ks.length>60)for(const k of ks.slice(0,ks.length-60))delete g.hist[k];
+    const d=new Date();g.at=`${dtxt(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;$('fcMsg').textContent='갱신했어요.';save()}
+  catch(e){$('fcMsg').textContent=/OPENAPI00004/.test(e.message)||/요청 값/.test(e.message)?'캐릭터를 찾지 못했어요. 닉네임을 확인해 주세요.':e.message}
+  finally{$('fcGo').disabled=false;renderFc()}});
+
+// ---- 가계부 ----
+function B_(){let b=S.bud;if(!b||typeof b!=='object')b=S.bud={};b.inc=Array.isArray(b.inc)?b.inc:[];b.out=Array.isArray(b.out)?b.out:[];b.log=Array.isArray(b.log)?b.log:[];b.boss=b.boss!==false;return b}
+function budFlows(){const b=B_(),pl=plan(),inc=[],out=[];
+  if(b.boss){inc.push({name:'보스 결정석 (보스 수익 탭)',amt:pl.w,per:'w',auto:1});if(pl.m)inc.push({name:'월간 보스 결정석',amt:pl.m,per:'m',auto:1})}
+  return{inc:inc.concat(b.inc),out:b.out.slice()}}
+function budAt(date){// balance at date: have + weekly net per Thursday reset in (today,date] + monthly per 1st in (today,date]
+  const f=budFlows(),wN=f.inc.filter(x=>x.per==='w').reduce((a,x)=>a+x.amt,0)-f.out.filter(x=>x.per==='w').reduce((a,x)=>a+x.amt,0),mN=f.inc.filter(x=>x.per==='m').reduce((a,x)=>a+x.amt,0)-f.out.filter(x=>x.per==='m').reduce((a,x)=>a+x.amt,0);
+  const t=new Date(new Date().toDateString());let w=0,mo=0;const d=new Date(resetOf(t));d.setDate(d.getDate()+7);for(;d<=date;d.setDate(d.getDate()+7))w++;
+  const q=new Date(t.getFullYear(),t.getMonth()+1,1);for(;q<=date;q.setMonth(q.getMonth()+1))mo++;
+  return{bal:(+R().have||0)+wN*w+mN*mo,w,mo,wN,mN}}
+function afterShop(bal){let x=bal;for(const it of R().wish){if(x>=it.price)x-=it.price;else break}return x}
+function renderWish(){const r=R(),r0=resetOf(new Date()),wk=[];for(let i=0;i<=104;i++){const d=new Date(r0);d.setDate(d.getDate()+7*i);wk.push([d,budAt(d).bal])}
+  let need=0;$('rvWish').innerHTML=r.wish.length?r.wish.map((it,i)=>{need+=it.price;const hit=wk.find(x=>x[1]>=need);let when;if(!hit)when='2년 안엔 어려워요';else if(hit[0]<=r0)when='지금 살 수 있어요';else{const k=Math.round((hit[0]-r0)/6048e5);when=`${dtxt(hit[0])} 주 · ${k}주 뒤${hit[0]>SEASON_END?' (시즌 이후)':''}`}
+    return`<li><div><div class="w">${esc(it.name)}</div><div class="d">${when}</div></div><div class="t">${eok(it.price)}</div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost sm" data-mv="${i}" data-dir="-1" aria-label="위로">↑</button><button class="btn ghost sm" data-mv="${i}" data-dir="1" aria-label="아래로">↓</button><button class="btn ghost sm" data-buy="${i}">샀어요</button><button class="btn ghost sm" data-rm="${i}">지우기</button></div></li>`}).join('')+`<li><div class="w">합계</div><div class="t">${eok(r.wish.reduce((a,x)=>a+x.price,0))}</div><div></div></li>`:'<li class="empty-log">사고 싶은 품목과 가격을 넣어 보세요.</li>'}
+function renderBud(){renderWish();const b=B_(),r=R(),f=budFlows(),end=budAt(SEASON_END),shopT=r.wish.reduce((a,x)=>a+x.price,0);
+  if(document.activeElement!==$('bdHave'))$('bdHave').value=r.have||'';
+  $('bdTotal').textContent=eok(Math.max(0,end.bal))+' 메소';
+  $('bdSub').innerHTML=end.bal<0?'<b>지출이 수입보다 많아요</b>':`지금 ${eok(+r.have||0)} + 앞으로 ${end.w}주 순수입`+(end.mo?` + ${end.mo}달 월간 항목`:'');
+  $('bdNet').innerHTML=`주 <b>${end.wN<0?'-':''}${eok(Math.abs(end.wN))}</b>`+(end.mN?` · 매달 ${end.mN<0?'-':''}${eok(Math.abs(end.mN))}`:'');
+  $('bdWeeks').textContent=`남은 리셋 ${end.w}번`;
+  $('bdShop').textContent=r.wish.length?`쇼핑 목록 ${eok(shopT)} → ${end.bal>=shopT?'다 사고 '+eok(end.bal-shopT)+' 남음':eok(shopT-end.bal)+' 부족'}`:'';
+  const row=(x,i,k)=>`<li><div><div class="w">${esc(x.name)}</div><div class="d">${x.per==='m'?'매달':'매주'}${x.auto?' · 자동':''}</div></div><div class="t">${eok(x.amt)}</div>${x.auto?(k==='inc'&&i===0?'<button class="btn ghost sm" data-boss="0">빼기</button>':'<div></div>'):`<button class="btn ghost sm" data-k="${k}" data-i="${i}">지우기</button>`}</li>`;
+  const autoN=f.inc.filter(x=>x.auto).length;
+  $('bdInc').innerHTML=f.inc.map((x,i)=>row(x,x.auto?i:i-autoN,'inc')).join('')+(b.boss?'':'<li><div class="d">보스 결정석 수입을 뺐어요.</div><div></div><button class="btn ghost sm" data-boss="1">다시 넣기</button></li>')||'<li class="empty-log">수입 항목을 추가해 주세요.</li>';
+  $('bdOut').innerHTML=f.out.map((x,i)=>row(x,i,'out')).join('')||'<li class="empty-log">고정지출이 없어요.</li>';
+  const now=new Date(),r0=resetOf(now),rows=[];for(let d=new Date(r0);d<=SEASON_END;d.setDate(d.getDate()+7))rows.push(new Date(d));
+  const sg=n=>(n<0?'-':'')+eok(Math.abs(n));
+  $('bdChk').innerHTML=rows.map((d,i)=>{const a=budAt(d),e=new Date(d);e.setDate(e.getDate()+7);const sp=b.log.filter(x=>x.date>=dkey(d)&&x.date<dkey(e)).reduce((s,x)=>s+x.amt,0);return`<tr${i===0?' style="font-weight:800"':''}><td>${dtxt(d)}${i===0?' (이번 주)':''}</td><td class="n">${sp?'-'+eok(sp):'-'}</td><td class="n">${sg(a.bal)}</td><td class="n">${r.wish.length?eok(Math.max(0,afterShop(a.bal))):'-'}</td></tr>`}).join('');
+  if(!$('bdLogD').value)$('bdLogD').value=dkey(now);
+  const lg=b.log.slice().sort((a,c)=>c.date<a.date?-1:1),mk=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  $('bdLogSum').innerHTML=lg.length?`이번 달 <b>${eok(lg.filter(x=>x.date.startsWith(mk)).reduce((a,x)=>a+x.amt,0))}</b> · 전체 ${eok(lg.reduce((a,x)=>a+x.amt,0))}`:'';
+  $('bdLog').innerHTML=lg.length?lg.map(x=>`<li><div><div class="w">${esc(x.name)}</div><div class="d">${esc(x.date)}</div></div><div class="t">-${eok(x.amt)}</div><button class="btn ghost sm" data-lid="${esc(x.id)}">지우기</button></li>`).join(''):'<li class="empty-log">산 것을 기록하면 가진 메소에서 빠져요.</li>'}
+$('bdHave').addEventListener('input',()=>{R().have=Math.max(0,+$('bdHave').value||0);save();renderBud()});
+for(const k of['Inc','Out'])$('bd'+k+'Add').addEventListener('click',()=>{const n=$('bd'+k+'N').value.trim(),a=Math.max(0,+$('bd'+k+'A').value||0);if(!n||!a)return;B_()[k==='Inc'?'inc':'out'].push({name:n.slice(0,40),amt:a,per:$('bd'+k+'P').value});$('bd'+k+'N').value='';$('bd'+k+'A').value='';save();renderBud()});
+for(const id of['bdInc','bdOut'])$(id).addEventListener('click',e=>{const t=e.target;if(t.dataset.boss!=null){B_().boss=t.dataset.boss==='1';save();renderBud();return}if(t.dataset.k){B_()[t.dataset.k].splice(+t.dataset.i,1);save();renderBud()}});
+$('bdLogAdd').addEventListener('click',()=>{const n=$('bdLogN').value.trim(),a=Math.max(0,+$('bdLogA').value||0),d=$('bdLogD').value||dkey(new Date());if(!n||!a)return;B_().log.push({id:Date.now().toString(36),date:d,name:n.slice(0,60),amt:a});const r=R();r.have=Math.max(0,(+r.have||0)-a);$('bdLogN').value='';$('bdLogA').value='';save();renderBud()});
+$('bdLog').addEventListener('click',e=>{const id=e.target.dataset.lid;if(!id)return;const b=B_(),i=b.log.findIndex(x=>x.id===id);if(i<0)return;R().have=(+R().have||0)+b.log[i].amt;b.log.splice(i,1);save();renderBud()});
 // ---- local-only storage, API, backup ----
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const NX='https://open.api.nexon.com/maplestory/v1';
@@ -440,7 +754,7 @@ $('apiForget').addEventListener('click',()=>{try{localStorage.removeItem('nx-key
 $('apiList').addEventListener('click',async()=>{apiMsg('계정 캐릭터를 불러오는 중…');try{const j=await nx('/character/list');pickList=[];for(const a of j.account_list||[])for(const c of a.character_list||[])pickList.push({ocid:c.ocid,name:c.character_name,world:c.world_name,cls:c.character_class,lv:+c.character_level||0});apiMsg(`캐릭터 ${pickList.length}개를 찾았어요. 수익 계산에 쓸 캐릭터를 골라 주세요.`);renderSet()}catch(e){apiMsg(e.message)}});
 async function fetchInfo(sel){const list=[];let i=0;for(const c of sel){i++;apiMsg(`정보 불러오는 중… (${i}/${sel.length}) ${c.name}`);let cp=0;try{const st=await nx('/character/stat?ocid='+encodeURIComponent(c.ocid));const f=(st.final_stat||[]).find(x=>x.stat_name==='전투력');cp=f?+String(f.stat_value).replace(/[^0-9]/g,'')||0:0}catch(e){if(/키/.test(e.message))throw e}
     list.push({name:c.name,world:c.world,cls:c.cls,lv:c.lv,cp});await wait(250)}
-  const d=new Date(),at=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;const data={at,list};LS.set('lib-api',data);applyApi(data);save();apiMsg(`${list.length}개 캐릭터 정보를 불러왔어요. '보스 수익·쇼핑' 탭에서 확인하세요.`);renderSet()}
+  const d=new Date(),at=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;const data={at,list};LS.set('lib-api',data);applyApi(data);save();apiMsg(`${list.length}개 캐릭터 정보를 불러왔어요. '보스 수익' 탭에서 확인하세요.`);renderSet()}
 $('apiPick').addEventListener('click',async e=>{if(e.target.id!=='apiUse')return;const on=new Set([...$('apiPick').querySelectorAll('input:checked')].map(x=>x.value));const sel=pickList.filter(c=>on.has(c.ocid));if(!sel.length){apiMsg('캐릭터를 하나 이상 골라 주세요.');return}LS.set('lib-api-sel',sel);pickList=null;try{await fetchInfo(sel)}catch(err){apiMsg(err.message)}});
 $('apiRefresh').addEventListener('click',async()=>{const sel=LS.get('lib-api-sel',[]);if(!sel.length)return;try{const j=await nx('/character/list');const cur={};for(const a of j.account_list||[])for(const c of a.character_list||[])cur[c.ocid]=c;for(const c of sel){const n=cur[c.ocid];if(n){c.lv=+n.character_level||c.lv;c.cls=n.character_class||c.cls}}LS.set('lib-api-sel',sel);await fetchInfo(sel)}catch(e){apiMsg(e.message)}});
 // backup
