@@ -179,7 +179,7 @@ tfoot td{border:0;font-weight:800;padding-top:10px}
       <label>캐릭터당 주간 판매 개수<input id="rvLc" type="number" min="1" inputmode="numeric"></label>
       <label>월드당 주간 판매 개수<input id="rvLw" type="number" min="1" inputmode="numeric"></label>
     </div>
-    <p class="note">결정석 가격은 2026-09-17 패치 이후 기준이며 파티 인원으로 나눈 값(소수점 버림)입니다. 판매 제한은 비싼 결정석부터 판다고 보고 계산하며, 기본값(캐릭터 14개, 월드 90개)은 제가 알고 있는 규칙이라 챌린저스 월드 실제 규칙과 다르면 바꿔 주세요. 월간 보스는 제한에서 뺐어요. 큐브는 메멘토 골드·실버 큐브 고정 보상 중 확인된 칸만 넣었고, 0인 칸은 '수치 직접 고치기'로 고칠 수 있어요.</p>
+    <p class="note">결정석 가격은 2026-09-17 패치 이후 기준이며 파티 인원으로 나눈 값(소수점 버림)입니다. 판매 제한은 비싼 결정석부터 판다고 보고 계산하며, 기본값(캐릭터 14개, 월드 90개)은 제가 알고 있는 규칙이라 챌린저스 월드 실제 규칙과 다르면 바꿔 주세요. 월간 보스는 제한에서 뺐어요. 힐데(챌린저스 전용)는 결정석이 아니라 메소를 바로 주는 보상(노멀 2억·하드 4.5억·익스트림 7.5억)으로 보고 판매 제한 없이 더해요. 큐브는 메멘토 골드·실버 큐브 고정 보상 중 확인된 칸만 넣었고, 0인 칸은 '수치 직접 고치기'로 고칠 수 있어요.</p>
   </section>
   <section class="full">
     <div class="row" style="justify-content:space-between;align-items:center;margin:0">
@@ -338,6 +338,7 @@ $('log').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset
 
 const RB=[['zakum','자쿰',{카오스:4.04}],['magnus','매그너스',{하드:4.28}],['papu','파풀라투스',{카오스:6.55}],['pierre','피에르',{카오스:4.08}],['banban','반반',{카오스:4.07}],['queen','블러디 퀸',{카오스:4.07}],['vellum','벨룸',{카오스:4.64}],
 ['lotus','스우',{노멀:8.35,하드:48.9,익스트림:545}],['damien','데미안',{노멀:8.75,하드:46.4}],['slime','가디언 엔젤 슬라임',{노멀:12.7,카오스:71.3}],['lucid','루시드',{이지:14.9,노멀:17.8,하드:59.7}],['will','윌',{이지:16.1,노멀:20.5,하드:73.2}],['dusk','더스크',{노멀:22,카오스:66.3}],['dunkel','듄켈',{노멀:23.7,하드:89.6}],['hilla','진 힐라',{노멀:67.6,하드:100}],
+['hilde','힐데 (챌린저스 전용)',{노멀:200,하드:450,익스트림:750},'d'],
 ['seren','세렌',{노멀:167,하드:302,익스트림:1840}],['kalos','칼로스',{이지:238,노멀:479,카오스:1230,익스트림:4104}],['first','최초의 대적자',{이지:261,노멀:532,하드:1390,익스트림:4712}],['kaling','카링',{이지:320,노멀:576,하드:1560,익스트림:5387}],['star','찬란한 흉성',{노멀:593,하드:2678}],['bellona','벨로나',{이지:396,노멀:824,하드:2950}],['limbo','림보',{노멀:995,하드:2385}],['baldrix','발드릭스',{노멀:1320,하드:3078}],['jupiter','유피테르',{노멀:1560,하드:4845}],
 ['bm','검은 마법사 (월간)',{하드:465,익스트림:5680},1]];
 const GC={'seren|하드':2,'kalos|이지':2,'first|이지':2,'kaling|이지':2,'bellona|이지':2,'kalos|노멀':3,'first|노멀':3,'star|노멀':3,'kaling|노멀':3};
@@ -357,13 +358,13 @@ function R(){let r=S.rev;if(!r||typeof r!=='object')r=S.rev={};
 const cur=()=>{const r=R();return r.chars.find(c=>c.id===r.cur)};
 function rv(id,d){const r=R(),k=id+'|'+d,o=r.ov[k]||{},row=RB.find(x=>x[0]===id);return{p:o.p!=null?o.p:Math.round((row[2][d]||0)*1e6),g:o.g!=null?o.g:(GC[k]||0),s:o.s!=null?o.s:(SC[k]||0)}}
 function cfgOf(ch,id){if(!ch.b[id]){const ds=Object.keys(RB.find(x=>x[0]===id)[2]);ch.b[id]={on:false,diff:ds[ds.length-1],party:1}}return ch.b[id]}
-function itemsOf(ch){const out=[];for(const [id,n,d,mon] of RB){const c=cfgOf(ch,id);if(!c.on||!d[c.diff])continue;const v=rv(id,c.diff);out.push({id,n:n.replace(' (월간)',''),diff:c.diff,party:c.party,p:Math.floor(v.p/c.party),g:v.g,s:v.s,mon:!!mon})}return out}
+function itemsOf(ch){const out=[];for(const [id,n,d,mon] of RB){const c=cfgOf(ch,id);if(!c.on||!d[c.diff])continue;const v=rv(id,c.diff);out.push({id,n:n.replace(' (월간)','').replace(' (챌린저스 전용)',''),diff:c.diff,party:c.party,p:Math.floor(v.p/c.party),g:v.g,s:v.s,mon:mon===1,dir:mon==='d'})}return out}
 // groups: [{name,items}] -> totals with limits
-function calc(groups){const L=R().lim;let sold=[],g=0,s=0,m=0,gm=0,sm=0,cutC=0;const per=[];
-  for(const gr of groups){const wk=gr.items.filter(i=>!i.mon).sort((a,b)=>b.p-a.p),keep=wk.slice(0,L.c);cutC+=wk.length-keep.length;
-    let cw=0;for(const i of keep){sold.push(i);cw+=i.p}let cg=0,cs=0;for(const i of gr.items){if(i.mon){m+=i.p;gm+=i.g;sm+=i.s}else{cg+=i.g;cs+=i.s}}g+=cg;s+=cs;per.push({name:gr.name,w:cw,g:cg,s:cs,n:gr.items.length})}
+function calc(groups){const L=R().lim;let sold=[],g=0,s=0,m=0,gm=0,sm=0,cutC=0,dw=0;const per=[];
+  for(const gr of groups){const wk=gr.items.filter(i=>!i.mon&&!i.dir).sort((a,b)=>b.p-a.p),keep=wk.slice(0,L.c);cutC+=wk.length-keep.length;
+    let cw=0;for(const i of gr.items)if(i.dir){dw+=i.p;cw+=i.p}for(const i of keep){sold.push(i);cw+=i.p}let cg=0,cs=0;for(const i of gr.items){if(i.mon){m+=i.p;gm+=i.g;sm+=i.s}else{cg+=i.g;cs+=i.s}}g+=cg;s+=cs;per.push({name:gr.name,w:cw,g:cg,s:cs,n:gr.items.length})}
   sold.sort((a,b)=>b.p-a.p);const cutW=Math.max(0,sold.length-L.w);sold=sold.slice(0,L.w);
-  return{w:sold.reduce((a,i)=>a+i.p,0),m,g,s,gm,sm,cutC,cutW,per,n:groups.reduce((a,x)=>a+x.items.length,0)}}
+  return{w:sold.reduce((a,i)=>a+i.p,0)+dw,m,g,s,gm,sm,cutC,cutW,per,n:groups.reduce((a,x)=>a+x.items.length,0)}}
 const plan=()=>calc(R().chars.map(c=>({name:c.name,items:itemsOf(c)})));
 const eok=n=>{if(n>=1e8){const e=n/1e8;return(e>=100?Math.round(e):e.toFixed(e>=10?1:2).replace(/\.?0+$/,''))+'억'}return n>=1e4?Math.round(n/1e4).toLocaleString('ko-KR')+'만':fmt(n)};
 function renderRev(){const r=R(),ch=cur(),ed=$('rvEdit').checked,t=plan();
